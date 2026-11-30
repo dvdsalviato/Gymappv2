@@ -34,9 +34,9 @@ def con_margine(lato, quota):
 
 for lato in (192, 512):
     # Icone normali: leggero margine (Chrome/desktop le mostrano intere).
-    con_margine(lato, 0.96).save(f'web/icons/Icon-{lato}.png')
+    con_margine(lato, 0.86).save(f'web/icons/Icon-{lato}.png')
     # Maskable: Android ritaglia un cerchio, il logo deve stare nella zona sicura (80%).
-    con_margine(lato, 0.80).save(f'web/icons/Icon-maskable-{lato}.png')
+    con_margine(lato, 0.64).save(f'web/icons/Icon-maskable-{lato}.png')
 # iPhone: icona dedicata 180x180 (iOS arrotonda solo gli angoli).
 logo.resize((180, 180), Image.LANCZOS).save('web/icons/apple-touch-icon.png')
 logo.resize((32, 32), Image.LANCZOS).save('web/favicon.png')
