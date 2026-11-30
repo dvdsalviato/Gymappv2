@@ -19,3 +19,5 @@ jobs:
       - run: flutter pub get
       - name: Analisi (solo errori bloccano)
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Test della logica
+        run: flutter test test/logica

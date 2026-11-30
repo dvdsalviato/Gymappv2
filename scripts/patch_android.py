@@ -168,6 +168,14 @@ android {
     )
     testo += '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n'
 
+# ID dell'app (quello che vedono Play Store e Google): non più "com.example",
+# che il Play Store rifiuta. Il namespace del codice resta quello generato.
+ID_APP = "it.dvdsalviato.gymapp"
+testo, n_id = re.subn(r'(applicationId\s*=?\s*)"[^"]+"', rf'\1"{ID_APP}"', testo)
+if n_id != 1:
+    sys.exit(f"ERRORE patch: applicationId trovato {n_id} volte")
+print(f"OK applicationId {ID_APP}")
+
 testo = testo.replace("VERSION_1_8", "VERSION_17").replace("VERSION_11", "VERSION_17")
 testo = re.sub(r"(jvmTarget\s*=\s*)[\"'][0-9.]+[\"']", r'\1"17"', testo)
 testo = testo.replace("JvmTarget.JVM_11", "JvmTarget.JVM_17")

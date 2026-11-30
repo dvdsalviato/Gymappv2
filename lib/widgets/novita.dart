@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 
 /// Versione di cui si mostrano le novità. A ogni aggiornamento si cambiano
 /// versione ed elenco: si vedono SOLO le novità di questa versione.
-const String versioneNovita = '3.9';
+const String versioneNovita = '4.0';
 const String _chiave = 'novita_viste';
 
 class _Novita {
@@ -17,15 +17,17 @@ class _Novita {
 }
 
 const List<_Novita> _elenco = [
-  _Novita(Icons.sync, 'Stessi dati ovunque',
-      'Con l\'account Google collegato, telefono, computer e iPad restano allineati da soli: '
-          'schede, allenamenti, peso e profilo si aggiornano appena apri l\'app.'),
-  _Novita(Icons.accessibility_new, 'Il corpo in primo piano',
-      'In Progressi la mappa dei muscoli è in cima, e la costanza ora si legge a colpo d\'occhio: '
-          'una barra per settimana, con la linea del tuo obiettivo.'),
-  _Novita(Icons.auto_awesome_mosaic_outlined, 'Nuovo look',
-      'Pannelli più curati, barra in basso rinnovata, accessi rapidi in cima alla Home e un Profilo più ordinato.'),
-  _Novita(Icons.bolt, 'Avvio più pulito', 'All\'apertura niente più scritte tecniche.'),
+  _Novita(Icons.trending_up, 'Il piano di oggi',
+      'Apri una scheda e trovi già il carico per ogni esercizio: SALI quando hai chiuso tutte le serie, '
+          'CONFERMA quando ti manca qualche ripetizione. Tocca l\'etichetta per sapere il perché.'),
+  _Novita(Icons.battery_charging_full, 'Stalli e scarico automatici',
+      'Se un esercizio è fermo da 3 allenamenti, Gymapp ti propone uno scarico del 10% '
+          'e la volta dopo ti riporta al carico di prima, per ripartire.'),
+  _Novita(Icons.precision_manufacturing_outlined, 'Macchinario nuovo? Parti dal carico giusto',
+      'La prima volta su una macchina diversa (es. Panatta invece di Technogym) Gymapp stima un carico prudente '
+          'da quella che usavi. Nello storico dell\'esercizio trovi il record di ogni macchinario.'),
+  _Novita(Icons.emoji_events_outlined, 'Record in vista',
+      'La coppa accanto all\'esercizio ti dice che oggi, se completi il piano, fai il tuo nuovo record.'),
 ];
 
 /// Mostra le novità una sola volta per versione. [primoAvvio] true: chi

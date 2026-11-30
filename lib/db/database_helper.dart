@@ -1209,6 +1209,21 @@ class DatabaseHelper {
 
   /// Serie con carico (non a tempo), dalla più vecchia: servono a Progressi
   /// per massimali stimati e record.
+  /// Serie con carico di tutti gli esercizi, con il numero di serie: servono
+  /// al piano di oggi (progressione, stalli, stima su macchinari nuovi).
+  Future<List<Map<String, dynamic>>> getSeriePerPiano() async {
+    final db = await database;
+    return await db.rawQuery(
+      '''
+      SELECT esercizi.nome AS nome, storico.serie_numero AS serie_numero,
+             storico.carico AS carico, storico.rep AS rep, storico.data AS data
+      FROM storico
+      JOIN esercizi ON esercizi.id = storico.esercizio_id
+      WHERE esercizi.a_tempo = 0 AND storico.carico > 0 AND storico.rep > 0
+      ''',
+    );
+  }
+
   Future<List<Map<String, dynamic>>> getSerieForza() async {
     final db = await database;
     return await db.rawQuery(

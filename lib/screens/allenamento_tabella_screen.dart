@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../amici/backup_servizio.dart';
+import '../data/piano_carichi.dart';
 import '../data/progressione.dart';
 import '../data/statistiche.dart';
 import '../data/tempo.dart';
@@ -12,6 +13,7 @@ import '../db/database_helper.dart';
 import '../models/esercizio.dart';
 import '../models/storico.dart';
 import '../services/notifica_allenamento.dart';
+import '../services/piano_oggi.dart';
 import '../state/sessione_allenamento.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animazione_esercizio.dart';
@@ -92,13 +94,21 @@ class _AllenamentoTabellaScreenState extends State<AllenamentoTabellaScreen> {
 
   Future<void> _prepara() async {
     final db = DatabaseHelper.instance;
+    Map<int, PianoEsercizio> piani = {};
+    try {
+      piani = await calcolaPianoScheda(widget.esercizi, prima: GestoreSessione.inizioAllenamento);
+    } catch (_) {}
     for (final e in widget.esercizi) {
       if (e.id == null) continue;
       final ultima = await db.getSerieUltimaVolta(e.id!);
       final record = await db.getRecordPersonale(e.id!);
       // Carico proposto: come nella modalità guidata, dalla prima serie dell'ultima volta.
       String kgProposto = '';
-      if (!e.aTempo && ultima.isNotEmpty) {
+      final piano = piani[e.id];
+      if (!e.aTempo && piano != null && piano.carico > 0) {
+        // Piano di oggi: progressione, scarico dopo uno stallo, stima su macchinario nuovo.
+        kgProposto = _fmt(piano.carico);
+      } else if (!e.aTempo && ultima.isNotEmpty) {
         final p = ultima.first;
         final s = suggerisciCarico(p.carico, p.rep, e.repTarget, nome: e.nome);
         kgProposto = _fmt(s?.carico ?? p.carico);
