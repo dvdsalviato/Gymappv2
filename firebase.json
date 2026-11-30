@@ -6,7 +6,11 @@
     "rewrites": [{ "source": "**", "destination": "/index.html" }],
     "headers": [
       {
-        "source": "**/*.@(js|wasm|json|png|jpg|ttf|otf)",
+        "source": "**/*.@(js|wasm|json|mjs)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "**/*.@(png|jpg|gif|ttf|otf)",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
       },
       {
