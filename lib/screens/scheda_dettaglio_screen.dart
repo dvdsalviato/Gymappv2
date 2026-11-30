@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../data/piano_carichi.dart';
 import '../data/tempo.dart';
 import '../db/database_helper.dart';
 import '../models/esercizio.dart';
 import '../models/scheda.dart';
+import '../services/piano_oggi.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animazione_esercizio.dart';
 import 'scheda_editor_screen.dart';
@@ -24,6 +26,7 @@ class SchedaDettaglioScreen extends StatefulWidget {
 
 class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
   List<Esercizio> _esercizi = [];
+  Map<int, PianoEsercizio> _piani = {};
   bool _loading = true;
   late String _nome = widget.scheda.nome;
 
@@ -35,9 +38,14 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
 
   Future<void> _carica() async {
     final lista = await DatabaseHelper.instance.getEsercizi(widget.scheda.id!);
+    Map<int, PianoEsercizio> piani = {};
+    try {
+      piani = await calcolaPianoScheda(lista);
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
       _esercizi = lista;
+      _piani = piani;
       _loading = false;
     });
   }
@@ -156,6 +164,106 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
     );
   }
 
+  Color _colorePiano(StatoPiano s) {
+    switch (s) {
+      case StatoPiano.sali:
+      case StatoPiano.riparti:
+        return AppColors.accento;
+      case StatoPiano.scarico:
+      case StatoPiano.riduci:
+        return const Color(0xFFFFB020);
+      case StatoPiano.stima:
+        return const Color(0xFF5AC8FA);
+      default:
+        return Colors.grey.shade400;
+    }
+  }
+
+  /// Intestazione: cosa ti aspetta oggi.
+  Widget _cardPiano() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.accento.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.accento.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.trending_up, color: AppColors.accento, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('PIANO DI OGGI',
+                    style: TextStyle(color: AppColors.accento, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.3)),
+                const SizedBox(height: 4),
+                Text(riepilogoPiano(_piani.values), style: const TextStyle(fontWeight: FontWeight.w600, height: 1.3)),
+                const SizedBox(height: 2),
+                Text('Calcolato dai tuoi ultimi allenamenti: tocca un esercizio per il perché.',
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rigaPiano(PianoEsercizio p) {
+    final colore = _colorePiano(p.stato);
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => _spiegaPiano(p),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(color: colore.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(8)),
+            child: Text(p.etichetta,
+                style: TextStyle(color: colore, fontWeight: FontWeight.w800, fontSize: 10, letterSpacing: 1)),
+          ),
+          Text(p.titolo, style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: 13)),
+          if (p.possibileRecord) const Icon(Icons.emoji_events, color: Color(0xFFFFC83D), size: 16),
+        ],
+      ),
+    );
+  }
+
+  void _spiegaPiano(PianoEsercizio p) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(p.titolo, style: GoogleFonts.oswald(fontSize: 26, fontWeight: FontWeight.w700, color: _colorePiano(p.stato))),
+              const SizedBox(height: 8),
+              Text(p.testo, style: const TextStyle(fontSize: 15, height: 1.4)),
+              if (p.ultimaVolta != null) ...[
+                const SizedBox(height: 12),
+                Text('Ultima volta: ${p.ultimaVolta}', style: TextStyle(color: Colors.grey.shade500)),
+              ],
+              if (p.possibileRecord) ...[
+                const SizedBox(height: 12),
+                const Text('🏆 Se completi il piano fai il tuo nuovo record su questo esercizio.',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   String _riposo(int s) => (s >= 120 && s % 60 == 0) ? '${s ~/ 60} min' : '$s s';
 
   Widget _riga(int indice, Esercizio e) {
@@ -181,6 +289,10 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
                 Text(e.nome, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                 const SizedBox(height: 2),
                 Text(e.categoria, style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                if (_piani[e.id] case final p? when p.stato != StatoPiano.tempo) ...[
+                  const SizedBox(height: 6),
+                  _rigaPiano(p),
+                ],
                 if (note.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(note, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
@@ -239,6 +351,8 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
                           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                           children: [
                             _riepilogo(),
+                            if (_piani.values.any((p) => p.stato != StatoPiano.tempo && p.stato != StatoPiano.nuovo))
+                              _cardPiano(),
                             for (var i = 0; i < _esercizi.length; i++) _riga(i, _esercizi[i]),
                           ],
                         ),

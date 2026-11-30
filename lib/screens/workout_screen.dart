@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../data/piano_carichi.dart';
 import '../data/progressione.dart';
 import '../data/superset.dart';
 import '../data/tempo.dart';
@@ -13,6 +14,7 @@ import '../models/riepilogo.dart';
 import '../services/notifica_allenamento.dart';
 import '../amici/backup_servizio.dart';
 import '../services/orologio_sync.dart';
+import '../services/piano_oggi.dart';
 import 'package:vibration/vibration.dart';
 import '../db/database_helper.dart';
 import '../models/esercizio.dart';
@@ -57,6 +59,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
   StoricoEntry? _ultimoStorico;
   StoricoEntry? _recordPersonale;
   List<StoricoEntry> _ultimaVolta = [];
+  PianoEsercizio? _piano;
   bool _caricamentoUltimo = true;
   RiepilogoSessione? _riepilogo;
   final GlobalKey _chiaveRiepilogo = GlobalKey();
@@ -164,7 +167,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
     StoricoEntry? ultimo;
     StoricoEntry? record;
     List<StoricoEntry> ultimaVolta = [];
+    PianoEsercizio? piano;
     if (esercizioId != null) {
+      try {
+        piano = (await calcolaPianoScheda([esercizio], prima: GestoreSessione.inizioAllenamento))[esercizioId];
+      } catch (_) {}
       ultimo = await DatabaseHelper.instance.getUltimoStorico(esercizioId);
       record = await DatabaseHelper.instance.getRecordPersonale(esercizioId);
       ultimaVolta = await DatabaseHelper.instance.getSerieUltimaVolta(
@@ -178,8 +185,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
       _ultimoStorico = ultimo;
       _recordPersonale = record;
       _caricamentoUltimo = false;
+      _piano = piano;
       _caricoInserito = ultimo?.carico ?? 0;
       _repInseriti = ultimo?.rep ?? 0;
+      // Scarico, ripartenza o macchinario nuovo: si parte già dal carico giusto.
+      if (piano != null && piano.prevale && piano.carico > 0) _caricoInserito = piano.carico;
     });
   }
 
@@ -1134,6 +1144,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
     if (numeroSerie > 1 && _caricoInserito > 0 && identical(esercizio, _coda.first.esercizio)) {
       // Nello stesso allenamento il carico non sale: si mantiene o si scende.
       return suggerisciCarico(_caricoInserito, _repInseriti, target, nome: esercizio.nome, consentiAumento: false);
+    }
+    // Scarico dopo uno stallo, ripartenza o primo giorno su un macchinario: decide il piano.
+    final piano = _piano;
+    if (piano != null && piano.prevale && piano.carico > 0) {
+      return Suggerimento(piano.carico, piano.testo, piano.stato == StatoPiano.riparti);
     }
     // Si sale solo se l'ultima volta hai raggiunto il target in tutte le serie.
     final tutteComplete = _ultimaVolta.isNotEmpty && _ultimaVolta.every((s) => s.rep >= target);

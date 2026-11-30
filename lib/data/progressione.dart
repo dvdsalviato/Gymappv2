@@ -53,6 +53,15 @@ int riposoConsigliato(String nome) {
   return 75;
 }
 
+/// Passo con cui si cambia carico: 2,5 kg sui multiarticolari, 0,5 sugli isolamenti.
+double passoCarico(String nome) => _tipoCarico(nome) == _TipoCarico.isolamento ? 0.5 : 2.5;
+
+/// Arrotonda al carico realmente caricabile più vicino.
+double arrotondaCarico(double v, String nome) => _arrotonda(v, passoCarico(nome));
+
+/// Carico ridotto di circa il 10% (pubblico, per il piano di oggi).
+double caricoRidotto(double carico, String nome) => _caricoRidotto(carico, nome);
+
 /// Carico ridotto di circa il 10%, sempre un valore realmente caricabile.
 double _caricoRidotto(double carico, String nome) {
   final passo = _tipoCarico(nome) == _TipoCarico.isolamento ? 0.5 : 2.5;

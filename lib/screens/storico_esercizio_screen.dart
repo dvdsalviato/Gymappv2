@@ -1,5 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../data/macchinari.dart';
+import '../data/piano_carichi.dart' show massimaleStimato;
 import '../data/progressione.dart' show formatKg;
 import '../data/tempo.dart';
 import '../db/database_helper.dart';
@@ -99,6 +101,9 @@ class _StoricoEsercizioScreenState extends State<StoricoEsercizioScreen> {
   bool _loading = true;
   int _metrica = 0;
 
+  /// Lo stesso esercizio sui vari macchinari: nome → (miglior serie, ultima data).
+  List<({String nome, double carico, int rep, String giorno})> _macchinari = [];
+
   @override
   void initState() {
     super.initState();
@@ -107,11 +112,99 @@ class _StoricoEsercizioScreenState extends State<StoricoEsercizioScreen> {
 
   Future<void> _carica() async {
     final serie = await DatabaseHelper.instance.getStoricoEsercizio(widget.nome);
+    var macchinari = <({String nome, double carico, int rep, String giorno})>[];
+    try {
+      macchinari = await _caricaMacchinari();
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
       _serie = serie;
+      _macchinari = macchinari;
       _loading = false;
     });
+  }
+
+  Future<List<({String nome, double carico, int rep, String giorno})>> _caricaMacchinari() async {
+    final base = separaMacchinario(widget.nome).base.toLowerCase();
+    final righe = await DatabaseHelper.instance.getSeriePerPiano();
+    final migliori = <String, Map<String, dynamic>>{};
+    final ultimi = <String, String>{};
+    for (final r in righe) {
+      final nome = ((r['nome'] as String?) ?? '').trim();
+      if (separaMacchinario(nome).base.toLowerCase() != base) continue;
+      final chiave = nome.toLowerCase();
+      final stima = massimaleStimato((r['carico'] as num).toDouble(), (r['rep'] as num).toInt());
+      final attuale = migliori[chiave];
+      if (attuale == null ||
+          stima > massimaleStimato((attuale['carico'] as num).toDouble(), (attuale['rep'] as num).toInt())) {
+        migliori[chiave] = {...r, 'nome': nome};
+      }
+      final giorno = ((r['data'] as String?) ?? '').padRight(10).substring(0, 10);
+      if ((ultimi[chiave] ?? '').compareTo(giorno) < 0) ultimi[chiave] = giorno;
+    }
+    if (migliori.length < 2) return [];
+    final lista = [
+      for (final e in migliori.entries)
+        (
+          nome: e.value['nome'] as String,
+          carico: (e.value['carico'] as num).toDouble(),
+          rep: (e.value['rep'] as num).toInt(),
+          giorno: ultimi[e.key] ?? '',
+        ),
+    ]..sort((a, b) => b.giorno.compareTo(a.giorno));
+    return lista;
+  }
+
+  /// Confronto tra macchinari: stesso esercizio, carichi non confrontabili.
+  Widget _perMacchinario() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 20),
+        Text(
+          'PER MACCHINARIO',
+          style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 1.2),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Ogni macchina ha leve e resistenze sue: i record restano separati.',
+          style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+        ),
+        const SizedBox(height: 10),
+        for (final m in _macchinari)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: coloreCard(context),
+              borderRadius: BorderRadius.circular(18),
+              border: m.nome.toLowerCase() == widget.nome.trim().toLowerCase()
+                  ? Border.all(color: AppColors.accento.withValues(alpha: 0.6))
+                  : null,
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.fitness_center, size: 20, color: Colors.grey.shade500),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(separaMacchinario(m.nome).macchinario ?? 'Senza marca',
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      if (m.giorno.isNotEmpty)
+                        Text('ultima volta ${dataLunga(m.giorno)}',
+                            style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                    ],
+                  ),
+                ),
+                Text('${formatKg(m.carico)} kg × ${m.rep}',
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 
   bool get _aTempo => _serie.isNotEmpty && serieATempo(_serie.first);
@@ -461,6 +554,7 @@ class _StoricoEsercizioScreenState extends State<StoricoEsercizioScreen> {
           ),
           const SizedBox(height: 16),
           _grafico(),
+          if (_macchinari.isNotEmpty) _perMacchinario(),
           const SizedBox(height: 20),
           Text(
             'TUTTE LE REGISTRAZIONI (tocca una serie per correggerla)',

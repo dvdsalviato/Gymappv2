@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../data/coach.dart';
 import '../data/medaglie.dart';
+import '../data/piano_carichi.dart';
 import '../data/statistiche.dart';
 import '../db/database_helper.dart';
 import '../models/scheda.dart';
 import '../services/aggiornamenti.dart';
 import '../services/coach_servizio.dart';
+import '../services/piano_oggi.dart';
 import '../services/promemoria.dart';
 import '../state/sessione_allenamento.dart';
 import '../theme/app_theme.dart';
@@ -44,6 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Scheda? _prossima;
   int _eserciziProssima = 0;
   DateTime? _ultimaProssima;
+  String? _pianoProssima;
 
   @override
   void initState() {
@@ -99,12 +102,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final consigli = await consigliDelCoach();
 
+    // Piano di oggi per la prossima scheda (aumenti, record possibili, scarichi).
+    String? piano;
+    if (prossima?.id != null) {
+      try {
+        final esercizi = await DatabaseHelper.instance.getEsercizi(prossima!.id!);
+        final piani = await calcolaPianoScheda(esercizi);
+        if (piani.values.any((p) => p.stato != StatoPiano.tempo && p.stato != StatoPiano.nuovo)) {
+          piano = riepilogoPiano(piani.values);
+        }
+      } catch (_) {}
+    }
+
     if (!mounted) return;
     setState(() {
       _consigli = consigli;
       _prossima = prossima;
       _eserciziProssima = prossima == null ? 0 : (conteggi[prossima.id] ?? 0);
       _ultimaProssima = prossima == null ? null : ultime[prossima.id];
+      _pianoProssima = piano;
       _presenze = presenze;
       _serie7 = volumi.values.fold(0, (a, b) => a + b);
       _peso = peso;
@@ -321,6 +337,21 @@ class _HomeScreenState extends State<HomeScreen> {
               '${_eserciziProssima == 1 ? '1 esercizio' : '$_eserciziProssima esercizi'} · ${_quando(_ultimaProssima)}',
               style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.w600),
             ),
+            if (_pianoProssima != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(Icons.trending_up, size: 18, color: AppColors.accento),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _pianoProssima!,
+                      style: TextStyle(color: AppColors.accento, fontWeight: FontWeight.w700, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: _iniziaProssima,
