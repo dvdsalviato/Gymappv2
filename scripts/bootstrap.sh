@@ -13,8 +13,8 @@ rm -rf /tmp/gym_salva && mkdir -p /tmp/gym_salva
 cp -r lib assets /tmp/gym_salva/
 
 rm -rf android
-# Il codice resta nel namespace com.example.gymapp_v2; l'ID dell'app
-# (it.dvdsalviato.gymapp) lo imposta patch_android.py.
+# Pacchetto com.example.gymapp_v2: lo stesso di sempre, così l'app si
+# aggiorna sopra quella installata e l'accesso Google resta valido.
 flutter create . --org com.example --platforms android --no-pub
 
 # Ripristina lib e assets originali (rimuove l'eventuale test di esempio creato).
