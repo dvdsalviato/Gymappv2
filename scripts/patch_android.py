@@ -168,6 +168,12 @@ android {
     )
     testo += '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n'
 
+# Health Connect richiede almeno Android 8 (API 26).
+testo, n_min = re.subn(r"minSdk\s*=\s*[^\n]+", "minSdk = 26", testo, count=1)
+if n_min == 0:
+    testo, n_min = re.subn(r"minSdkVersion\s+[^\n]+", "minSdkVersion 26", testo, count=1)
+print(f"OK minSdk 26 ({n_min})")
+
 testo = testo.replace("VERSION_1_8", "VERSION_17").replace("VERSION_11", "VERSION_17")
 testo = re.sub(r"(jvmTarget\s*=\s*)[\"'][0-9.]+[\"']", r'\1"17"', testo)
 testo = testo.replace("JvmTarget.JVM_11", "JvmTarget.JVM_17")
@@ -202,8 +208,47 @@ if VARIANTE == "telefono":
         "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.RECEIVE_BOOT_COMPLETED",
+        # Health Connect: passi, peso, allenamenti (WORKOUT porta con sé distanza e calorie).
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.WRITE_EXERCISE",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.WRITE_DISTANCE",
+        "android.permission.health.READ_TOTAL_CALORIES_BURNED",
+        "android.permission.health.WRITE_TOTAL_CALORIES_BURNED",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED",
     ):
         m = aggiungi_permesso(m, perm)
+
+    # Health Connect: l'app deve saper mostrare il perché dei permessi,
+    # altrimenti la finestra dei permessi non si apre.
+    if "ACTION_SHOW_PERMISSIONS_RATIONALE" not in m:
+        m = m.replace(
+            "</activity>",
+            '''    <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/>
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".MainActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
+            </intent-filter>
+        </activity-alias>''',
+            1,
+        )
+    if "com.google.android.apps.healthdata" not in m:
+        m = m.replace(
+            "<application",
+            '<queries>\n        <package android:name="com.google.android.apps.healthdata"/>\n    </queries>\n    <application',
+            1,
+        )
 
     if "flutterlocalnotifications.ForegroundService" not in m:
         m = m.replace(
@@ -270,5 +315,18 @@ if VARIANTE == "telefono":
 ''',
     )
     print("OK icona notifica")
+
+# ---------------------------------------------------------------------------
+# 5) MainActivity come FlutterFragmentActivity (serve a Health Connect)
+# ---------------------------------------------------------------------------
+if VARIANTE == "telefono":
+    for att in (ANDROID / "app/src/main").rglob("MainActivity.*"):
+        t = leggi(att)
+        t2 = t.replace("io.flutter.embedding.android.FlutterActivity", "io.flutter.embedding.android.FlutterFragmentActivity")
+        t2 = re.sub(r"\bFlutterActivity\(\)", "FlutterFragmentActivity()", t2)
+        t2 = re.sub(r"extends FlutterActivity\b", "extends FlutterFragmentActivity", t2)
+        if t2 != t:
+            scrivi(att, t2)
+            print(f"OK {att.name} -> FlutterFragmentActivity")
 
 print("=== Patch Android completate ===")

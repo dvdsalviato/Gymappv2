@@ -44,6 +44,22 @@ class DatabaseHelper {
           'peso_kg REAL NOT NULL, '
           'data TEXT NOT NULL)',
         );
+        // Misure del corpo (vita, braccia...): una riga per misura registrata.
+        await db.execute(
+          'CREATE TABLE IF NOT EXISTS misure ('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+          'tipo TEXT NOT NULL, '
+          'valore REAL NOT NULL, '
+          'data TEXT NOT NULL)',
+        );
+        // Foto dei progressi: restano su questo dispositivo (non vanno nel cloud).
+        await db.execute(
+          'CREATE TABLE IF NOT EXISTS foto_progressi ('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+          'data TEXT NOT NULL, '
+          'dati BLOB NOT NULL, '
+          'nota TEXT)',
+        );
         // Diario alimentare: una riga per ogni alimento mangiato, con i valori già calcolati.
         await db.execute(
           'CREATE TABLE IF NOT EXISTS diario_alimenti ('
@@ -648,6 +664,52 @@ class DatabaseHelper {
     return lista;
   }
 
+  // ---- MISURE E FOTO DEL CORPO ----
+
+  Future<List<Map<String, dynamic>>> getMisure() async {
+    final db = await database;
+    return await db.query('misure', orderBy: 'data ASC, id ASC');
+  }
+
+  Future<void> insertMisure(Map<String, double> valori, DateTime data) async {
+    final db = await database;
+    final quando = data.toIso8601String();
+    await db.transaction((txn) async {
+      for (final e in valori.entries) {
+        await txn.insert('misure', {'tipo': e.key, 'valore': e.value, 'data': quando});
+      }
+    });
+  }
+
+  Future<void> deleteMisura(int id) async {
+    final db = await database;
+    await db.delete('misure', where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Le foto senza i dati (per la lista), dalla più recente.
+  Future<List<Map<String, dynamic>>> getFotoProgressi() async {
+    final db = await database;
+    return await db.query('foto_progressi', columns: ['id', 'data', 'nota'], orderBy: 'data DESC');
+  }
+
+  Future<Uint8List?> getDatiFoto(int id) async {
+    final db = await database;
+    final r = await db.query('foto_progressi', columns: ['dati'], where: 'id = ?', whereArgs: [id]);
+    if (r.isEmpty) return null;
+    final v = r.first['dati'];
+    return v is Uint8List ? v : (v is List<int> ? Uint8List.fromList(v) : null);
+  }
+
+  Future<void> insertFoto(Uint8List dati, DateTime data, {String? nota}) async {
+    final db = await database;
+    await db.insert('foto_progressi', {'data': data.toIso8601String(), 'dati': dati, 'nota': nota});
+  }
+
+  Future<void> deleteFoto(int id) async {
+    final db = await database;
+    await db.delete('foto_progressi', where: 'id = ?', whereArgs: [id]);
+  }
+
   static const List<String> _tabelleBackup = [
     'schede',
     'esercizi',
@@ -656,6 +718,7 @@ class DatabaseHelper {
     'peso_storico',
     'profilo',
     'diario_alimenti',
+    'misure',
   ];
 
   /// Tutte le righe di tutte le tabelle (per il backup).
@@ -679,6 +742,8 @@ class DatabaseHelper {
       // Il diario alimentare si sostituisce solo se il backup lo contiene
       // (i backup più vecchi, o quelli sul cloud, non ce l'hanno).
       if (dati.containsKey('diario_alimenti')) await txn.delete('diario_alimenti');
+      // Lo stesso per le misure (i backup prima della 4.1 non le hanno).
+      if (dati.containsKey('misure')) await txn.delete('misure');
       for (final t in _tabelleBackup) {
         for (final riga in dati[t] ?? const <Map<String, dynamic>>[]) {
           await txn.insert(t, riga, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -1103,6 +1168,19 @@ class DatabaseHelper {
 
   /// Corregge carico e ripetizioni (o durata) di una serie già registrata.
   /// Serie registrate da [inizio] in poi (l'allenamento in corso), in ordine.
+  /// Tutte le serie con nome e categoria dell'esercizio (per il report del mese).
+  Future<List<Map<String, dynamic>>> getSerieReport() async {
+    final db = await database;
+    return await db.rawQuery(
+      '''
+      SELECT esercizi.nome AS nome, esercizi.categoria AS categoria, esercizi.a_tempo AS a_tempo,
+             storico.carico AS carico, storico.rep AS rep, storico.data AS data
+      FROM storico
+      JOIN esercizi ON esercizi.id = storico.esercizio_id
+      ''',
+    );
+  }
+
   Future<List<Map<String, dynamic>>> getSerieDaData(DateTime inizio) async {
     final db = await database;
     return await db.rawQuery(

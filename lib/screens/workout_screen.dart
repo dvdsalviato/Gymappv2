@@ -14,7 +14,9 @@ import '../models/riepilogo.dart';
 import '../services/notifica_allenamento.dart';
 import '../amici/backup_servizio.dart';
 import '../services/orologio_sync.dart';
+import '../salute/salute_servizio.dart';
 import '../services/piano_oggi.dart';
+import 'condividi_storia_screen.dart';
 import 'package:vibration/vibration.dart';
 import '../db/database_helper.dart';
 import '../models/esercizio.dart';
@@ -647,6 +649,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
       if (!_sessioneRegistrata) {
         _sessioneRegistrata = true;
         await DatabaseHelper.instance.insertSessione(widget.esercizi.first.schedaId);
+        final inizio = GestoreSessione.inizioAllenamento;
+        if (inizio != null) SaluteServizio.istanza.salvaAllenamento(inizio, DateTime.now(), widget.nomeScheda);
       }
       await _caricaRiepilogo();
       BackupServizio.istanza.backupAutomatico();
@@ -1430,9 +1434,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => _condividiImmagine(r),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => CondividiStoriaScreen(riepilogo: r)),
+                  ),
                   icon: const Icon(Icons.ios_share),
-                  label: const Text('Condividi'),
+                  label: const Text('Storia'),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),

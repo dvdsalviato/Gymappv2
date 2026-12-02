@@ -44,6 +44,8 @@ class BackupServizio {
     final contenuto = <String, Object?>{
       for (final t in const ['schede', 'esercizi', 'storico', 'sessioni', 'peso_storico', 'profilo']) t: dati[t] ?? const [],
       'obiettivo': obiettivo,
+      // Solo se ci sono: così chi non usa le misure non vede cambiare l'impronta.
+      if ((dati['misure'] ?? const []).isNotEmpty) 'misure': dati['misure'],
     };
     return sha1.convert(utf8.encode(jsonEncode(contenuto))).toString();
   }
@@ -107,6 +109,7 @@ class BackupServizio {
       'esercizi': dati['esercizi'],
       'peso_storico': dati['peso_storico'],
       'profilo': dati['profilo'],
+      'misure': dati['misure'] ?? const [],
       'extra': {
         'obiettivo': obiettivo,
         'medaglie': prefs.getStringList('medaglie_sbloccate') ?? <String>[],
@@ -201,6 +204,7 @@ class BackupServizio {
       'sessioni': sessioni,
       'peso_storico': lista(principale['peso_storico']),
       'profilo': lista(principale['profilo']),
+      if (principale['misure'] is List) 'misure': lista(principale['misure']),
     });
 
     final extra = Map<String, dynamic>.from((principale['extra'] as Map?) ?? const {});

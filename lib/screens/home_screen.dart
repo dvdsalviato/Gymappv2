@@ -19,7 +19,11 @@ import 'calendario_screen.dart';
 import 'mappa_muscolare_screen.dart';
 import 'medaglie_screen.dart';
 import 'workout_screen.dart';
+import '../widgets/card_passi.dart';
 import '../widgets/scelta_modalita.dart';
+import 'report_mese_screen.dart';
+import '../data/report_mese.dart' show nomiMesi;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Home: prossimo allenamento, accessi rapidi (calendario, muscoli, coach),
 /// consigli del coach e la tua settimana. Essenziale: il dettaglio sta in Progressi.
@@ -670,6 +674,8 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 10),
           _scorciatoie(),
           const SizedBox(height: 18),
+          const CardPassi(),
+          const _BannerReport(),
           if (_consigli.isNotEmpty) ...[
             TitoloSezione(
               'Il coach',
@@ -732,4 +738,82 @@ class _AnelloPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_AnelloPainter old) => old.progresso != progresso;
+}
+
+/// Nei primi giorni del mese: "il report di <mese scorso> è pronto".
+class _BannerReport extends StatefulWidget {
+  const _BannerReport();
+
+  @override
+  State<_BannerReport> createState() => _BannerReportState();
+}
+
+class _BannerReportState extends State<_BannerReport> {
+  bool _mostra = false;
+  late final DateTime _mesePassato;
+
+  String get _chiave => 'report_visto_${_mesePassato.year}_${_mesePassato.month}';
+
+  @override
+  void initState() {
+    super.initState();
+    final ora = DateTime.now();
+    _mesePassato = DateTime(ora.year, ora.month - 1);
+    if (ora.day <= 7) _controlla();
+  }
+
+  Future<void> _controlla() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_chiave) ?? false) return;
+    final presenze = await DatabaseHelper.instance.getGiorniPresenza();
+    final fine = DateTime(_mesePassato.year, _mesePassato.month + 1);
+    final aveva = presenze.any((d) => !d.isBefore(_mesePassato) && d.isBefore(fine));
+    if (aveva && mounted) setState(() => _mostra = true);
+  }
+
+  Future<void> _apri() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_chiave, true);
+    if (!mounted) return;
+    setState(() => _mostra = false);
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ReportMeseScreen(anno: _mesePassato.year, mese: _mesePassato.month)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_mostra) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(raggioPannello),
+        onTap: _apri,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: pannello(context, bordo: AppColors.accento.withValues(alpha: 0.5)),
+          child: Row(
+            children: [
+              Icon(Icons.insights, color: AppColors.accento, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Il report di ${nomiMesi[_mesePassato.month - 1]} è pronto',
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text('Record, costanza e muscoli del mese',
+                        style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: Colors.grey.shade500),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

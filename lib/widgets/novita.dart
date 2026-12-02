@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 
 /// Versione di cui si mostrano le novità. A ogni aggiornamento si cambiano
 /// versione ed elenco: si vedono SOLO le novità di questa versione.
-const String versioneNovita = '4.0';
+const String versioneNovita = '4.1';
 const String _chiave = 'novita_viste';
 
 class _Novita {
@@ -17,17 +17,16 @@ class _Novita {
 }
 
 const List<_Novita> _elenco = [
-  _Novita(Icons.trending_up, 'Il piano di oggi',
-      'Apri una scheda e trovi già il carico per ogni esercizio: SALI quando hai chiuso tutte le serie, '
-          'CONFERMA quando ti manca qualche ripetizione. Tocca l\'etichetta per sapere il perché.'),
-  _Novita(Icons.battery_charging_full, 'Stalli e scarico automatici',
-      'Se un esercizio è fermo da 3 allenamenti, Gymapp ti propone uno scarico del 10% '
-          'e la volta dopo ti riporta al carico di prima, per ripartire.'),
-  _Novita(Icons.precision_manufacturing_outlined, 'Macchinario nuovo? Parti dal carico giusto',
-      'La prima volta su una macchina diversa (es. Panatta invece di Technogym) Gymapp stima un carico prudente '
-          'da quella che usavi. Nello storico dell\'esercizio trovi il record di ogni macchinario.'),
-  _Novita(Icons.emoji_events_outlined, 'Record in vista',
-      'La coppa accanto all\'esercizio ti dice che oggi, se completi il piano, fai il tuo nuovo record.'),
+  _Novita(Icons.directions_walk, 'Passi di telefono e orologio',
+      'Collega Health Connect dalla Home: vedi i passi di oggi e della settimana, il peso della bilancia smart '
+          'entra da solo e gli allenamenti finiscono anche in Google Fit o Samsung Health.'),
+  _Novita(Icons.photo_camera_outlined, 'Misure e foto',
+      'In Progressi → Misure e foto: vita, braccia, petto con i loro grafici, e le foto con il confronto prima/dopo.'),
+  _Novita(Icons.insights, 'Report del mese',
+      'Ogni inizio mese il riepilogo di quello passato: allenamenti, volume, record battuti, muscoli trascurati. '
+          'Lo trovi sempre anche in Progressi.'),
+  _Novita(Icons.ios_share, 'La tua storia',
+      'A fine allenamento tocca "Storia": un\'immagine pronta per Instagram o TikTok con i tuoi numeri e i muscoli lavorati.'),
 ];
 
 /// Mostra le novità una sola volta per versione. [primoAvvio] true: chi
