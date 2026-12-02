@@ -13,6 +13,7 @@ import '../db/database_helper.dart';
 import '../models/esercizio.dart';
 import '../models/storico.dart';
 import '../services/notifica_allenamento.dart';
+import '../salute/salute_servizio.dart';
 import '../services/piano_oggi.dart';
 import '../state/sessione_allenamento.dart';
 import '../theme/app_theme.dart';
@@ -270,6 +271,7 @@ class _AllenamentoTabellaScreenState extends State<AllenamentoTabellaScreen> {
     if (fatte > 0) {
       await DatabaseHelper.instance.insertSessione(widget.esercizi.first.schedaId);
       BackupServizio.istanza.backupAutomatico();
+      SaluteServizio.istanza.salvaAllenamento(_inizio, DateTime.now(), widget.nomeScheda);
     }
     GestoreSessione.inizioAllenamento = null;
     _tick?.cancel();

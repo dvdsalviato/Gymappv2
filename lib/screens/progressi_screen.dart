@@ -6,7 +6,9 @@ import '../data/progressione.dart';
 import '../data/statistiche.dart';
 import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
+import 'corpo_screen.dart';
 import 'mappa_muscolare_screen.dart';
+import 'report_mese_screen.dart';
 import 'storico_esercizio_screen.dart';
 import 'storico_screen.dart';
 
@@ -577,6 +579,27 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
     _carica();
   }
 
+  Widget _scorciatoia(IconData icona, String testo, Widget Function() pagina) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(raggioPannello),
+      onTap: () async {
+        await Navigator.push(context, MaterialPageRoute(builder: (_) => pagina()));
+        _carica();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: pannello(context),
+        child: Row(
+          children: [
+            Icon(icona, color: AppColors.accento, size: 22),
+            const SizedBox(width: 10),
+            Expanded(child: Text(testo, style: const TextStyle(fontWeight: FontWeight.w700))),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
@@ -601,7 +624,18 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
             ],
           ),
           Text('Stai migliorando? Ecco i numeri.', style: TextStyle(color: Colors.grey.shade600)),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(child: _scorciatoia(Icons.insights, 'Report del mese', () {
+                final ora = DateTime.now();
+                return ReportMeseScreen(anno: ora.year, mese: ora.month);
+              })),
+              const SizedBox(width: 10),
+              Expanded(child: _scorciatoia(Icons.straighten, 'Misure e foto', () => const CorpoScreen())),
+            ],
+          ),
+          const SizedBox(height: 14),
           _muscoli(),
           _costanza(),
           _seriePerMuscolo(),

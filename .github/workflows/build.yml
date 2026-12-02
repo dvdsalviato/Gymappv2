@@ -142,7 +142,8 @@ jobs:
             --dart-define=BUILD_NUMBER=${{ github.run_number }}
 
       - name: Pubblica su Firebase Hosting (gymapp27.web.app)
-        if: env.HA_FIREBASE == 'true'
+        # Le build di prova lanciate a mano su un altro ramo non si pubblicano.
+        if: env.HA_FIREBASE == 'true' && github.ref == 'refs/heads/main'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -154,7 +155,8 @@ jobs:
     name: Pubblica nelle Releases
     needs: build
     # Si pubblica anche se fallisce solo l'orologio: l'APK del telefono basta.
-    if: ${{ !cancelled() }}
+    # Le build di prova lanciate a mano su un altro ramo non si pubblicano.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
