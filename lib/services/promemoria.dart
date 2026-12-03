@@ -59,6 +59,9 @@ class Promemoria {
     await ripianifica();
   }
 
+  /// Prepara il fuso orario locale (per altre notifiche programmate).
+  static void preparaFuso() => _preparaFuso();
+
   /// Fuso orario locale: si cerca quello con lo stesso scarto da UTC del
   /// telefono, preferendo Europe/Rome.
   static void _preparaFuso() {

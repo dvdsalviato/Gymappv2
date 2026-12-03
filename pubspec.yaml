@@ -1,7 +1,7 @@
 name: gymapp_v2
 description: App per automatizzare la scheda palestra
 publish_to: 'none'
-version: 4.1.0+1
+version: 4.2.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -31,6 +31,11 @@ dependencies:
   share_plus: ^10.0.0
   file_picker: ^8.0.0
   health: ^13.0.0
+  # Foto e video dalla fotocamera (scheda da foto, video della tecnica).
+  image_picker: ^1.1.2
+  video_player: ^2.9.2
+  # Scheda in PDF.
+  pdf: ^3.11.1
   # Fusi orari per i promemoria (stessa versione usata dalle notifiche).
   timezone: any
 

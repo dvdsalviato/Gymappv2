@@ -5,6 +5,7 @@ import '../data/tempo.dart';
 import '../db/database_helper.dart';
 import '../models/esercizio.dart';
 import '../models/scheda.dart';
+import '../services/pdf_scheda.dart';
 import '../services/piano_oggi.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animazione_esercizio.dart';
@@ -179,6 +180,22 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
     }
   }
 
+  bool _creandoPdf = false;
+
+  Future<void> _pdf() async {
+    if (_creandoPdf || _esercizi.isEmpty) return;
+    _creandoPdf = true;
+    try {
+      await condividiPdfScheda(widget.scheda.nome, _esercizi, _piani);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('PDF non creato: $e')));
+      }
+    } finally {
+      _creandoPdf = false;
+    }
+  }
+
   /// Intestazione: cosa ti aspetta oggi.
   Widget _cardPiano() {
     return Container(
@@ -321,6 +338,7 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
         actions: [
           IconButton(tooltip: 'Modifica', icon: const Icon(Icons.edit_outlined), onPressed: _modifica),
           IconButton(tooltip: 'Duplica', icon: const Icon(Icons.content_copy_outlined), onPressed: _duplica),
+          IconButton(tooltip: 'Scheda in PDF', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _pdf),
           PopupMenuButton<String>(
             onSelected: (v) => Navigator.pop(context, v),
             itemBuilder: (_) => const [

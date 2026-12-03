@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../widgets/dialogo_azioni.dart';
 import 'archivio_screen.dart';
 import 'crea_scheda_ai_screen.dart';
+import 'scheda_da_foto_screen.dart';
 import 'programmi_screen.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../db/database_helper.dart';
@@ -304,6 +305,14 @@ class _SchedeScreenState extends State<SchedeScreen> {
     if (creata == true) await _carica();
   }
 
+  Future<void> _daFoto() async {
+    final creata = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const SchedaDaFotoScreen()),
+    );
+    if (creata == true) await _carica();
+  }
+
   Future<void> _importaDaQr() async {
     final testo = await Navigator.push<String>(
       context,
@@ -568,6 +577,18 @@ class _SchedeScreenState extends State<SchedeScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _daFoto,
+              icon: const Icon(Icons.document_scanner_outlined),
+              label: const Text('Fotografa la scheda del trainer'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                foregroundColor: AppColors.accento,
+                side: BorderSide(color: AppColors.accento.withValues(alpha: 0.7)),
+              ),
             ),
           ],
         ),

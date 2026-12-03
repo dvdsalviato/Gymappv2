@@ -52,6 +52,15 @@ class DatabaseHelper {
           'valore REAL NOT NULL, '
           'data TEXT NOT NULL)',
         );
+        // Video della tecnica: il file resta nella memoria dell'app, qui solo il percorso.
+        await db.execute(
+          'CREATE TABLE IF NOT EXISTS video_tecnica ('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+          'esercizio TEXT NOT NULL, '
+          'data TEXT NOT NULL, '
+          'percorso TEXT NOT NULL, '
+          'nota TEXT)',
+        );
         // Foto dei progressi: restano su questo dispositivo (non vanno nel cloud).
         await db.execute(
           'CREATE TABLE IF NOT EXISTS foto_progressi ('
@@ -664,6 +673,33 @@ class DatabaseHelper {
     return lista;
   }
 
+  // ---- VIDEO DELLA TECNICA ----
+
+  Future<List<Map<String, dynamic>>> getVideoTecnica(String esercizio) async {
+    final db = await database;
+    return await db.query(
+      'video_tecnica',
+      where: 'LOWER(esercizio) = ?',
+      whereArgs: [esercizio.trim().toLowerCase()],
+      orderBy: 'data DESC',
+    );
+  }
+
+  Future<void> insertVideoTecnica(String esercizio, String percorso, DateTime data, {String? nota}) async {
+    final db = await database;
+    await db.insert('video_tecnica', {
+      'esercizio': esercizio.trim(),
+      'percorso': percorso,
+      'data': data.toIso8601String(),
+      'nota': nota,
+    });
+  }
+
+  Future<void> deleteVideoTecnica(int id) async {
+    final db = await database;
+    await db.delete('video_tecnica', where: 'id = ?', whereArgs: [id]);
+  }
+
   // ---- MISURE E FOTO DEL CORPO ----
 
   Future<List<Map<String, dynamic>>> getMisure() async {
@@ -821,7 +857,11 @@ class DatabaseHelper {
   /// Chilogrammi totali sollevati (carico x ripetizioni).
   Future<double> getVolumeTotale() async {
     final db = await database;
-    final r = await db.rawQuery('SELECT COALESCE(SUM(carico * rep), 0) AS v FROM storico');
+    // Solo gli esercizi con i pesi: nel cardio il "carico" è la distanza.
+    final r = await db.rawQuery(
+      'SELECT COALESCE(SUM(storico.carico * storico.rep), 0) AS v FROM storico '
+      'JOIN esercizi ON esercizi.id = storico.esercizio_id WHERE esercizi.a_tempo = 0',
+    );
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }
 
@@ -901,13 +941,13 @@ class DatabaseHelper {
       '''
       SELECT esercizi.nome AS nome, esercizi.categoria AS categoria,
              COUNT(*) AS serie, MAX(storico.carico) AS carico_max,
-             SUM(storico.carico * storico.rep) AS volume,
+             SUM(CASE WHEN esercizi.a_tempo = 1 THEN 0 ELSE storico.carico * storico.rep END) AS volume,
              MAX(esercizi.a_tempo) AS a_tempo, SUM(storico.rep) AS rep_tot,
              (SELECT MAX(s2.carico) FROM storico s2
                 JOIN esercizi e2 ON e2.id = s2.esercizio_id
                WHERE e2.nome = esercizi.nome AND s2.data < ?) AS record_prima,
              -- volume dell'ultima volta che hai fatto lo stesso esercizio
-             (SELECT SUM(s3.carico * s3.rep) FROM storico s3
+             (SELECT SUM(CASE WHEN e3.a_tempo = 1 THEN 0 ELSE s3.carico * s3.rep END) FROM storico s3
                 JOIN esercizi e3 ON e3.id = s3.esercizio_id
                WHERE e3.nome = esercizi.nome
                  AND substr(s3.data, 1, 10) = (

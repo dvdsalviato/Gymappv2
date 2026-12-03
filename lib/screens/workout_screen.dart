@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../data/cardio.dart';
+import '../data/muscoli.dart';
 import '../data/piano_carichi.dart';
 import '../data/progressione.dart';
 import '../data/superset.dart';
@@ -16,7 +18,9 @@ import '../amici/backup_servizio.dart';
 import '../services/orologio_sync.dart';
 import '../salute/salute_servizio.dart';
 import '../services/piano_oggi.dart';
+import '../services/video_tecnica.dart';
 import 'condividi_storia_screen.dart';
+import 'stretching_screen.dart';
 import 'package:vibration/vibration.dart';
 import '../db/database_helper.dart';
 import '../models/esercizio.dart';
@@ -385,16 +389,75 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
     }
   }
 
+  /// Cardio finito: distanza percorsa (facoltativa) e calorie stimate.
+  Future<double?> _chiediDistanza(String nome, int secondi) async {
+    final profilo = await DatabaseHelper.instance.getProfilo();
+    final peso = (profilo?['peso_kg'] as num?)?.toDouble() ?? 0;
+    if (!mounted) return null;
+    final ctrl = TextEditingController();
+    final km = await showModalBottomSheet<double>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(nome.toUpperCase(), style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(
+                  '${formattaDurata(secondi)} · circa ${kcalCardio(nome, secondi, peso)} kcal',
+                  style: TextStyle(color: AppColors.accento, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: ctrl,
+                  autofocus: true,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Distanza (facoltativa)',
+                    suffixText: 'km',
+                    hintText: 'la leggi sul display della macchina',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () {
+                    final v = double.tryParse(ctrl.text.trim().replaceAll(',', '.'));
+                    Navigator.pop(ctx, v != null && v > 0 && v < 300 ? v : 0.0);
+                  },
+                  child: const Text('Salva'),
+                ),
+                TextButton(onPressed: () => Navigator.pop(ctx, 0.0), child: const Text('Salta')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    ctrl.dispose();
+    return km;
+  }
+
   /// Registra una serie a tempo (nello storico il tempo fatto va nelle "rep")
   /// e passa al riposo, come per una serie normale.
   Future<void> _completaSerieATempo(int secondiFatti) async {
     final esercizioId = _esercizioCorrente.id;
+    // Cardio: si chiede la distanza (facoltativa), che finisce nel "carico" in km.
+    var km = 0.0;
+    if (eCardio(_esercizioCorrente.categoria) && cardioConDistanza(_esercizioCorrente.nome)) {
+      km = await _chiediDistanza(_esercizioCorrente.nome, secondiFatti) ?? 0;
+    }
     if (esercizioId != null) {
       await DatabaseHelper.instance.insertStorico(
         StoricoEntry(
           esercizioId: esercizioId,
           serieNumero: _numeroSerie,
-          carico: 0,
+          carico: km,
           rep: secondiFatti,
           data: DateTime.now().toIso8601String(),
         ),
@@ -764,6 +827,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
             onPressed: _mettiInPausa,
           ),
           actions: [
+            if (VideoTecnica.supportato && _coda.isNotEmpty)
+              IconButton(
+                icon: const Icon(Icons.videocam_outlined),
+                tooltip: 'Registra la tecnica',
+                onPressed: _registraVideo,
+              ),
             IconButton(
               icon: const Icon(Icons.table_rows_outlined),
               tooltip: 'Serie della sessione',
@@ -784,6 +853,24 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
         ),
       ),
     );
+  }
+
+  /// Video della tecnica per l'esercizio che stai facendo (o che stai guardando).
+  Future<void> _registraVideo() async {
+    if (_coda.isEmpty) return;
+    final e = _fase == FaseAllenamento.inCorso ? _esercizioCorrente : _coda[_cursore < _coda.length ? _cursore : 0].esercizio;
+    try {
+      final ok = await VideoTecnica.registra(e.nome);
+      if (ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Video salvato: lo rivedi nello storico di ${e.nome}')),
+        );
+      }
+    } catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Video non registrato: $err')));
+      }
+    }
   }
 
   /// Tabella di tutte le serie fatte finora, da correggere al volo.
@@ -1242,7 +1329,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
   }
 
   String _dettaglioRiepilogo(EsercizioRiepilogo e) {
-    if (e.aTempo) return '${e.serie} serie · ${formattaDurata(e.secondi)}';
+    if (e.aTempo) {
+      final km = eCardio(e.categoria) && e.caricoMax > 0 ? ' · ${formatKm(e.caricoMax)}' : '';
+      return '${e.serie} serie · ${formattaDurata(e.secondi)}$km';
+    }
     return '${e.serie} serie · ${formatKg(e.caricoMax)} kg';
   }
 
@@ -1462,6 +1552,21 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => StretchingScreen(muscoli: _muscoliLavorati(r))),
+            ),
+            icon: const Icon(Icons.self_improvement),
+            label: const Text('Stretching guidato (5 min)'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+              foregroundColor: AppColors.accento,
+              side: BorderSide(color: AppColors.accento.withValues(alpha: 0.7)),
+            ),
+          ),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: () => Navigator.pop(context),
@@ -1471,6 +1576,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
         ],
       ),
     );
+  }
+
+  /// Muscoli lavorati oggi, dal più allenato (per lo stretching).
+  List<String> _muscoliLavorati(RiepilogoSessione r) {
+    final serie = <String, int>{};
+    for (final e in r.esercizi) {
+      final id = muscoloDi(e.nome, e.categoria);
+      if (id != null) serie[id] = (serie[id] ?? 0) + e.serie;
+    }
+    return (serie.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).map((e) => e.key).toList();
   }
 
   Widget _hero(String serie, String nome, String? note) {
@@ -1583,7 +1698,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  aTempo ? formattaDurata(questa.rep) : '${_numeroBreve(questa.carico)} kg × ${questa.rep}',
+                  aTempo
+                      ? (questa.carico > 0 ? testoCardio(questa.rep, questa.carico) : formattaDurata(questa.rep))
+                      : '${_numeroBreve(questa.carico)} kg × ${questa.rep}',
                   style: GoogleFonts.oswald(fontSize: 28, fontWeight: FontWeight.w700),
                 ),
               ],

@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 
 /// Versione di cui si mostrano le novità. A ogni aggiornamento si cambiano
 /// versione ed elenco: si vedono SOLO le novità di questa versione.
-const String versioneNovita = '4.1';
+const String versioneNovita = '4.2';
 const String _chiave = 'novita_viste';
 
 class _Novita {
@@ -17,16 +17,21 @@ class _Novita {
 }
 
 const List<_Novita> _elenco = [
-  _Novita(Icons.directions_walk, 'Passi di telefono e orologio',
-      'Collega Health Connect dalla Home: vedi i passi di oggi e della settimana, il peso della bilancia smart '
-          'entra da solo e gli allenamenti finiscono anche in Google Fit o Samsung Health.'),
-  _Novita(Icons.photo_camera_outlined, 'Misure e foto',
-      'In Progressi → Misure e foto: vita, braccia, petto con i loro grafici, e le foto con il confronto prima/dopo.'),
-  _Novita(Icons.insights, 'Report del mese',
-      'Ogni inizio mese il riepilogo di quello passato: allenamenti, volume, record battuti, muscoli trascurati. '
-          'Lo trovi sempre anche in Progressi.'),
-  _Novita(Icons.ios_share, 'La tua storia',
-      'A fine allenamento tocca "Storia": un\'immagine pronta per Instagram o TikTok con i tuoi numeri e i muscoli lavorati.'),
+  _Novita(Icons.document_scanner_outlined, 'Scheda dalla foto',
+      'In Schede → "Fotografa la scheda del trainer": scatta il foglio, anche scritto a mano, e Gymapp crea le schede '
+          '(una per ogni giorno).'),
+  _Novita(Icons.directions_run, 'Cardio con distanza e calorie',
+      'Tapis roulant, cyclette, ellittica e corsa: a fine tempo inserisci i km e vedi velocità media e calorie stimate.'),
+  _Novita(Icons.videocam_outlined, 'Video della tecnica',
+      'Durante l\'allenamento tocca la videocamera in alto: rivedi la serie al rallentatore nello storico dell\'esercizio.'),
+  _Novita(Icons.self_improvement, 'Stretching guidato',
+      'A fine allenamento 5 minuti di allungamenti scelti per i muscoli che hai lavorato, con timer e cambio lato.'),
+  _Novita(Icons.card_membership_outlined, 'Abbonamento palestra',
+      'In Profilo: scadenza o ingressi, avviso prima che scada e quanto ti costa davvero ogni allenamento.'),
+  _Novita(Icons.picture_as_pdf_outlined, 'Scheda in PDF',
+      'Dal dettaglio di una scheda: PDF da stampare o mandare al trainer, con i carichi consigliati e le colonne per 4 settimane.'),
+  _Novita(Icons.directions_walk, 'Passi e medaglie',
+      'Nuova schermata Passi (da Home o Progressi) con 7 e 30 giorni, 12 settimane e statistiche, più 6 medaglie dedicate.'),
 ];
 
 /// Mostra le novità una sola volta per versione. [primoAvvio] true: chi

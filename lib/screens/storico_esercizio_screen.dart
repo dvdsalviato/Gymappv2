@@ -1,5 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../data/cardio.dart';
+import '../services/video_tecnica.dart';
+import 'video_screen.dart';
 import '../data/macchinari.dart';
 import '../data/piano_carichi.dart' show massimaleStimato;
 import '../data/progressione.dart' show formatKg;
@@ -18,7 +21,11 @@ double valoreSerie(Map<String, dynamic> m) {
 }
 
 String testoSerie(Map<String, dynamic> m) {
-  if (serieATempo(m)) return formattaDurata((m['rep'] as num).toInt());
+  if (serieATempo(m)) {
+    // Cardio: nel "carico" c'è la distanza in km.
+    final km = (m['carico'] as num?)?.toDouble() ?? 0;
+    return km > 0 ? testoCardio((m['rep'] as num).toInt(), km) : formattaDurata((m['rep'] as num).toInt());
+  }
   return '${formatKg((m['carico'] as num).toDouble())} kg × ${m['rep']}';
 }
 
@@ -104,6 +111,9 @@ class _StoricoEsercizioScreenState extends State<StoricoEsercizioScreen> {
   /// Lo stesso esercizio sui vari macchinari: nome → (miglior serie, ultima data).
   List<({String nome, double carico, int rep, String giorno})> _macchinari = [];
 
+  /// Video della tecnica registrati per questo esercizio.
+  List<Map<String, dynamic>> _video = [];
+
   @override
   void initState() {
     super.initState();
@@ -116,10 +126,17 @@ class _StoricoEsercizioScreenState extends State<StoricoEsercizioScreen> {
     try {
       macchinari = await _caricaMacchinari();
     } catch (_) {}
+    var video = <Map<String, dynamic>>[];
+    if (VideoTecnica.supportato) {
+      try {
+        video = (await DatabaseHelper.instance.getVideoTecnica(widget.nome)).where(VideoTecnica.esiste).toList();
+      } catch (_) {}
+    }
     if (!mounted) return;
     setState(() {
       _serie = serie;
       _macchinari = macchinari;
+      _video = video;
       _loading = false;
     });
   }
@@ -153,6 +170,83 @@ class _StoricoEsercizioScreenState extends State<StoricoEsercizioScreen> {
         ),
     ]..sort((a, b) => b.giorno.compareTo(a.giorno));
     return lista;
+  }
+
+  Future<void> _registraVideo() async {
+    try {
+      final ok = await VideoTecnica.registra(widget.nome);
+      if (ok) await _carica();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Video non registrato: $e')));
+      }
+    }
+  }
+
+  /// Video della tecnica: per rivedersi e confrontarsi nel tempo.
+  Widget _sezioneVideo() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'VIDEO DELLA TECNICA',
+                style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 1.2),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: _registraVideo,
+              icon: const Icon(Icons.videocam_outlined, size: 18),
+              label: const Text('Registra'),
+            ),
+          ],
+        ),
+        if (_video.isEmpty)
+          Text(
+            'Appoggia il telefono, registra una serie e rivedila al rallentatore. Restano solo su questo telefono.',
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 12, height: 1.3),
+          ),
+        for (final v in _video)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(color: coloreCard(context), borderRadius: BorderRadius.circular(18)),
+            child: ListTile(
+              leading: Icon(Icons.play_circle_fill, color: AppColors.accento, size: 34),
+              title: Text(dataLunga('${v['data']}'.substring(0, 10)), style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text('Tocca per rivederlo', style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => VideoScreen(percorso: '${v['percorso']}', titolo: widget.nome),
+                ),
+              ),
+              trailing: IconButton(
+                tooltip: 'Elimina',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: const Text('Eliminare il video?'),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annulla')),
+                        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Elimina')),
+                      ],
+                    ),
+                  );
+                  if (ok == true) {
+                    await VideoTecnica.elimina(v);
+                    await _carica();
+                  }
+                },
+              ),
+            ),
+          ),
+      ],
+    );
   }
 
   /// Confronto tra macchinari: stesso esercizio, carichi non confrontabili.
@@ -555,6 +649,7 @@ class _StoricoEsercizioScreenState extends State<StoricoEsercizioScreen> {
           const SizedBox(height: 16),
           _grafico(),
           if (_macchinari.isNotEmpty) _perMacchinario(),
+          if (VideoTecnica.supportato) _sezioneVideo(),
           const SizedBox(height: 20),
           Text(
             'TUTTE LE REGISTRAZIONI (tocca una serie per correggerla)',
