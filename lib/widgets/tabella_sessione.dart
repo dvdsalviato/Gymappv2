@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../data/cardio.dart';
 import '../data/progressione.dart';
 import '../data/tempo.dart';
 import '../db/database_helper.dart';
@@ -131,7 +132,10 @@ class _TabellaSessioneState extends State<_TabellaSessione> {
 
   String _valore(Map<String, dynamic> r) {
     final rep = (r['rep'] as num).toInt();
-    if ((r['a_tempo'] as int?) == 1) return formattaDurata(rep);
+    if ((r['a_tempo'] as int?) == 1) {
+      final km = (r['carico'] as num?)?.toDouble() ?? 0;
+      return km > 0 ? testoCardio(rep, km) : formattaDurata(rep);
+    }
     return '${formatKg((r['carico'] as num).toDouble())} kg × $rep';
   }
 

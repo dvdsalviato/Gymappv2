@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:http/http.dart' as http;
 
 /// Client minimale per l'API di Google Gemini (livello gratuito).
@@ -21,15 +23,23 @@ class GeminiService {
     required String apiKey,
     required List<Map<String, String>> cronologia,
     String? istruzioniSistema,
+    // Immagini allegate all'ultimo messaggio (es. la foto di una scheda di carta).
+    List<({Uint8List dati, String mime})> immagini = const [],
   }) async {
-    final contents = cronologia
-        .map((m) => {
-              'role': m['ruolo'],
-              'parts': [
-                {'text': m['testo']},
-              ],
-            })
-        .toList();
+    final contents = <Map<String, dynamic>>[
+      for (var i = 0; i < cronologia.length; i++)
+        {
+          'role': cronologia[i]['ruolo'],
+          'parts': [
+            if (i == cronologia.length - 1)
+              for (final img in immagini)
+                {
+                  'inlineData': {'mimeType': img.mime, 'data': base64Encode(img.dati)},
+                },
+            {'text': cronologia[i]['testo']},
+          ],
+        },
+    ];
 
     final corpo = <String, dynamic>{'contents': contents};
     if (istruzioniSistema != null) {
@@ -68,7 +78,7 @@ class GeminiService {
                 },
                 body: jsonEncode(conPensiero ? corpoConPensiero : corpo),
               )
-              .timeout(const Duration(seconds: 45));
+              .timeout(Duration(seconds: immagini.isEmpty ? 45 : 90));
         } catch (e) {
           throw Exception('Connessione fallita: controlla la connessione internet del telefono. ($e)');
         }

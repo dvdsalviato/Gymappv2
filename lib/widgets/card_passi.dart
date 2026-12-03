@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../salute/salute_servizio.dart';
+import '../screens/passi_screen.dart';
 import '../screens/salute_screen.dart';
 import '../theme/app_theme.dart';
 
@@ -62,7 +63,10 @@ class _CardPassiState extends State<CardPassi> with WidgetsBindingObserver {
     final collegato = await _s.collegato();
     final obiettivo = await _s.obiettivoPassi();
     final giorni = collegato ? await _s.passiGiorni(7) : const <(DateTime, int)>[];
-    if (collegato) _s.importaPesi();
+    if (collegato) {
+      _s.importaPesi();
+      _aggiornaRecord();
+    }
     if (!mounted) return;
     setState(() {
       _pronto = true;
@@ -73,8 +77,20 @@ class _CardPassiState extends State<CardPassi> with WidgetsBindingObserver {
     });
   }
 
+  /// Una volta per ora: legge 30 giorni per i record delle medaglie (km nel mese, giorni di fila).
+  static DateTime? _ultimoRecord;
+  Future<void> _aggiornaRecord() async {
+    final ora = DateTime.now();
+    if (_ultimoRecord != null && ora.difference(_ultimoRecord!).inMinutes < 60) return;
+    _ultimoRecord = ora;
+    _s.aggiornaRecord(await _s.passiGiorni(30));
+  }
+
   Future<void> _apri() async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => const SaluteScreen()));
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => _collegato ? const PassiScreen() : const SaluteScreen()),
+    );
     _carica();
   }
 

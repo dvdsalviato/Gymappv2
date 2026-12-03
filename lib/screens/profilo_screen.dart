@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'abbonamento_screen.dart';
 import 'account_screen.dart';
 import '../services/aggiornamenti.dart';
 import '../db/database_helper.dart';
@@ -226,6 +227,12 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
   /// tecnici stanno nelle rispettive pagine.
   Widget _elencoAccount() {
     final righe = <Widget>[
+      _riga(
+        Icons.card_membership_outlined,
+        'Abbonamento palestra',
+        'Scadenza, ingressi e costo per allenamento',
+        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AbbonamentoScreen())),
+      ),
       _riga(
         Icons.cloud_sync_outlined,
         'Account Google e sincronizzazione',

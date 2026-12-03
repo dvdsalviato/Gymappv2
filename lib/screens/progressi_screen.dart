@@ -6,7 +6,9 @@ import '../data/progressione.dart';
 import '../data/statistiche.dart';
 import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
+import '../salute/salute_servizio.dart';
 import 'corpo_screen.dart';
+import 'passi_screen.dart';
 import 'mappa_muscolare_screen.dart';
 import 'report_mese_screen.dart';
 import 'storico_esercizio_screen.dart';
@@ -635,6 +637,10 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
               Expanded(child: _scorciatoia(Icons.straighten, 'Misure e foto', () => const CorpoScreen())),
             ],
           ),
+          if (SaluteServizio.istanza.supportato) ...[
+            const SizedBox(height: 10),
+            _scorciatoia(Icons.directions_walk, 'Passi', () => const PassiScreen()),
+          ],
           const SizedBox(height: 14),
           _muscoli(),
           _costanza(),

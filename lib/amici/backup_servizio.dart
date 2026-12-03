@@ -114,6 +114,7 @@ class BackupServizio {
         'obiettivo': obiettivo,
         'medaglie': prefs.getStringList('medaglie_sbloccate') ?? <String>[],
         'condividiSchede': prefs.getBool('amici_condividi_schede') ?? true,
+        if (prefs.getString('abbonamento_palestra') != null) 'abbonamento': prefs.getString('abbonamento_palestra'),
       },
     };
     await _scriviParte(uid, 'principale$suff', principale);
@@ -214,6 +215,7 @@ class BackupServizio {
       await prefs.setStringList('medaglie_sbloccate', (extra['medaglie'] as List).map((e) => '$e').toList());
     }
     if (extra['condividiSchede'] is bool) await prefs.setBool('amici_condividi_schede', extra['condividiSchede'] as bool);
+    if (extra['abbonamento'] is String) await prefs.setString('abbonamento_palestra', extra['abbonamento'] as String);
     await prefs.setInt(chiaveUltimo, DateTime.now().millisecondsSinceEpoch);
     // Ora questo dispositivo è allineato a questa revisione del cloud.
     await prefs.setInt(chiaveRev, revDi(meta));

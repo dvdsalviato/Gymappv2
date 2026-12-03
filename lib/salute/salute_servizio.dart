@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/medaglie.dart' show registraRecordPassi;
+import '../data/statistiche_passi.dart';
 import '../db/database_helper.dart';
 import 'salute_stub.dart' if (dart.library.io) 'salute_android.dart';
 
@@ -94,8 +96,33 @@ class SaluteServizio {
     final oggi = DateTime(ora.year, ora.month, ora.day);
     final risultato = <(DateTime, int)>[];
     for (var i = giorni - 1; i >= 0; i--) {
-      final inizio = oggi.subtract(Duration(days: i));
-      final fine = i == 0 ? ora : inizio.add(const Duration(days: 1));
+      final inizio = DateTime(oggi.year, oggi.month, oggi.day - i);
+      final fine = i == 0 ? ora : DateTime(inizio.year, inizio.month, inizio.day + 1);
+      int n = 0;
+      try {
+        n = await _p.passi(inizio, fine) ?? 0;
+      } catch (_) {}
+      risultato.add((inizio, n));
+    }
+    return risultato;
+  }
+
+  /// Aggiorna i record dei passi per le medaglie a partire dagli ultimi giorni letti.
+  Future<void> aggiornaRecord(List<(DateTime, int)> giorni) async {
+    if (giorni.isEmpty) return;
+    final r = recordPassi(giorni, await obiettivoPassi());
+    await registraRecordPassi(giorno: r.giorno, fila: r.fila, kmMese: r.kmMese);
+  }
+
+  /// Passi per settimana (da lunedì) delle ultime [settimane], dalla più vecchia.
+  Future<List<(DateTime, int)>> passiSettimane(int settimane) async {
+    if (!await collegato()) return const [];
+    final ora = DateTime.now();
+    final lunedi = DateTime(ora.year, ora.month, ora.day).subtract(Duration(days: ora.weekday - 1));
+    final risultato = <(DateTime, int)>[];
+    for (var i = settimane - 1; i >= 0; i--) {
+      final inizio = DateTime(lunedi.year, lunedi.month, lunedi.day - 7 * i);
+      final fine = i == 0 ? ora : DateTime(inizio.year, inizio.month, inizio.day + 7);
       int n = 0;
       try {
         n = await _p.passi(inizio, fine) ?? 0;

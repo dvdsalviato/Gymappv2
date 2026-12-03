@@ -22,6 +22,8 @@ import 'workout_screen.dart';
 import '../widgets/card_passi.dart';
 import '../widgets/scelta_modalita.dart';
 import 'report_mese_screen.dart';
+import 'abbonamento_screen.dart';
+import '../services/abbonamento_servizio.dart';
 import '../data/report_mese.dart' show nomiMesi;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -674,6 +676,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 10),
           _scorciatoie(),
           const SizedBox(height: 18),
+          const _BannerAbbonamento(),
           const CardPassi(),
           const _BannerReport(),
           if (_consigli.isNotEmpty) ...[
@@ -809,6 +812,59 @@ class _BannerReportState extends State<_BannerReport> {
                   ],
                 ),
               ),
+              Icon(Icons.chevron_right, color: Colors.grey.shade500),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Abbonamento in scadenza, scaduto o con pochi ingressi.
+class _BannerAbbonamento extends StatefulWidget {
+  const _BannerAbbonamento();
+
+  @override
+  State<_BannerAbbonamento> createState() => _BannerAbbonamentoState();
+}
+
+class _BannerAbbonamentoState extends State<_BannerAbbonamento> {
+  String? _avviso;
+
+  @override
+  void initState() {
+    super.initState();
+    _carica();
+  }
+
+  Future<void> _carica() async {
+    try {
+      final s = await AbbonamentoServizio.stato();
+      if (mounted) setState(() => _avviso = s?.avviso);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final avviso = _avviso;
+    if (avviso == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(raggioPannello),
+        onTap: () async {
+          await Navigator.push(context, MaterialPageRoute(builder: (_) => const AbbonamentoScreen()));
+          _carica();
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: pannello(context, bordo: Colors.orange.withValues(alpha: 0.6)),
+          child: Row(
+            children: [
+              Icon(Icons.card_membership, color: Colors.orange.shade400, size: 26),
+              const SizedBox(width: 12),
+              Expanded(child: Text(avviso, style: const TextStyle(fontWeight: FontWeight.w700))),
               Icon(Icons.chevron_right, color: Colors.grey.shade500),
             ],
           ),
