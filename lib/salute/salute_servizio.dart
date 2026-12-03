@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/medaglie.dart' show registraRecordPassi;
+import '../data/statistiche_passi.dart';
 import '../db/database_helper.dart';
 import 'salute_stub.dart' if (dart.library.io) 'salute_android.dart';
 
@@ -103,6 +105,13 @@ class SaluteServizio {
       risultato.add((inizio, n));
     }
     return risultato;
+  }
+
+  /// Aggiorna i record dei passi per le medaglie a partire dagli ultimi giorni letti.
+  Future<void> aggiornaRecord(List<(DateTime, int)> giorni) async {
+    if (giorni.isEmpty) return;
+    final r = recordPassi(giorni, await obiettivoPassi());
+    await registraRecordPassi(giorno: r.giorno, fila: r.fila, kmMese: r.kmMese);
   }
 
   /// Passi per settimana (da lunedì) delle ultime [settimane], dalla più vecchia.

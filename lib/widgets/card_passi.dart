@@ -63,7 +63,10 @@ class _CardPassiState extends State<CardPassi> with WidgetsBindingObserver {
     final collegato = await _s.collegato();
     final obiettivo = await _s.obiettivoPassi();
     final giorni = collegato ? await _s.passiGiorni(7) : const <(DateTime, int)>[];
-    if (collegato) _s.importaPesi();
+    if (collegato) {
+      _s.importaPesi();
+      _aggiornaRecord();
+    }
     if (!mounted) return;
     setState(() {
       _pronto = true;
@@ -72,6 +75,15 @@ class _CardPassiState extends State<CardPassi> with WidgetsBindingObserver {
       _obiettivo = obiettivo;
       _giorni = giorni;
     });
+  }
+
+  /// Una volta per ora: legge 30 giorni per i record delle medaglie (km nel mese, giorni di fila).
+  static DateTime? _ultimoRecord;
+  Future<void> _aggiornaRecord() async {
+    final ora = DateTime.now();
+    if (_ultimoRecord != null && ora.difference(_ultimoRecord!).inMinutes < 60) return;
+    _ultimoRecord = ora;
+    _s.aggiornaRecord(await _s.passiGiorni(30));
   }
 
   Future<void> _apri() async {

@@ -72,9 +72,41 @@ const List<Medaglia> medaglie = [
   Medaglia('peso1', 'Sulla bilancia', 'Registra il tuo primo peso', Icons.monitor_weight, 1, 'pesi', 'bronzo'),
   Medaglia('peso10', 'Controllo costante', '10 pesi registrati', Icons.monitor_weight, 10, 'pesi', 'argento'),
   Medaglia('peso30', 'Occhio alla bilancia', '30 pesi registrati', Icons.monitor_weight, 30, 'pesi', 'oro'),
+  // Passi (da Health Connect: telefono e orologio)
+  Medaglia('passi10k', 'Diecimila', '10.000 passi in un giorno', Icons.directions_walk, 10000, 'passi_giorno', 'bronzo'),
+  Medaglia('passi20k', 'Maratoneta urbano', '20.000 passi in un giorno', Icons.directions_run, 20000, 'passi_giorno', 'oro'),
+  Medaglia('passiFila7', 'Una settimana in movimento', '7 giorni di fila con l\'obiettivo passi', Icons.event_available, 7, 'passi_fila', 'argento'),
+  Medaglia('passiFila30', 'Abitudine d\'acciaio', '30 giorni di fila con l\'obiettivo passi', Icons.event_available, 30, 'passi_fila', 'platino'),
+  Medaglia('passiKm50', 'Cinquanta chilometri', '50 km a piedi in un mese', Icons.route, 50, 'passi_km_mese', 'argento'),
+  Medaglia('passiKm100', 'Cento chilometri', '100 km a piedi in un mese', Icons.route, 100, 'passi_km_mese', 'oro'),
 ];
 
+/// Migliori risultati sui passi, salvati da Health Connect (vedi [registraRecordPassi]).
+final Map<String, int> _recordPassi = {};
+
+const _chiaviPassi = {
+  'passi_giorno': 'medaglie_passi_giorno',
+  'passi_fila': 'medaglie_passi_fila',
+  'passi_km_mese': 'medaglie_passi_km_mese',
+};
+
+Future<void> _caricaRecordPassi(SharedPreferences prefs) async {
+  _chiaviPassi.forEach((tipo, chiave) => _recordPassi[tipo] = prefs.getInt(chiave) ?? 0);
+}
+
+/// Salva i migliori risultati sui passi (non scendono mai).
+Future<void> registraRecordPassi({required int giorno, required int fila, required int kmMese}) async {
+  final prefs = await SharedPreferences.getInstance();
+  final valori = {'passi_giorno': giorno, 'passi_fila': fila, 'passi_km_mese': kmMese};
+  for (final e in valori.entries) {
+    final chiave = _chiaviPassi[e.key]!;
+    if (e.value > (prefs.getInt(chiave) ?? 0)) await prefs.setInt(chiave, e.value);
+  }
+  await _caricaRecordPassi(prefs);
+}
+
 int valoreMedaglia(Medaglia m, StatisticheUtente s) {
+  if (m.tipo.startsWith('passi_')) return _recordPassi[m.tipo] ?? 0;
   if (m.tipo.startsWith('gruppo:')) return s.giorniGruppo[m.tipo.substring(7)] ?? 0;
   switch (m.tipo) {
     case 'allenamenti':
@@ -121,6 +153,7 @@ class EsitoMedaglie {
 /// anche se poi la serie si interrompe) e dice quali sono nuove.
 Future<EsitoMedaglie> aggiornaMedaglie(StatisticheUtente s) async {
   final prefs = await SharedPreferences.getInstance();
+  await _caricaRecordPassi(prefs);
   // Si scartano gli id di medaglie che non esistono più (es. rango e gorilla).
   final validi = medaglie.map((m) => m.id).toSet();
   final salvate = prefs.getStringList(_chiaveSbloccate) ?? <String>[];

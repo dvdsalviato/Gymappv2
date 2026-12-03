@@ -41,6 +41,7 @@ class _PassiScreenState extends State<PassiScreen> {
     final collegato = await _s.collegato();
     final obiettivo = await _s.obiettivoPassi();
     final giorni = collegato ? await _s.passiGiorni(30) : const <(DateTime, int)>[];
+    if (collegato) _s.aggiornaRecord(giorni);
     if (!mounted) return;
     setState(() {
       _collegato = collegato;

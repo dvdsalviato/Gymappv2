@@ -57,3 +57,32 @@ double kmDaPassi(int passi) => passi * 0.75 / 1000;
 
 /// Stima delle calorie: circa 0,04 kcal per passo.
 int kcalDaPassi(int passi) => (passi * 0.04).round();
+
+/// Migliori risultati sui passi in un periodo (per le medaglie).
+class RecordPassi {
+  final int giorno;
+  final int fila;
+  final int kmMese;
+  const RecordPassi(this.giorno, this.fila, this.kmMese);
+}
+
+/// [giorni]: (giorno, passi) dal più vecchio a oggi, giorni consecutivi.
+RecordPassi recordPassi(List<(DateTime, int)> giorni, int obiettivo) {
+  var massimo = 0;
+  var fila = 0;
+  var filaMax = 0;
+  final perMese = <int, int>{};
+  for (final (d, n) in giorni) {
+    if (n > massimo) massimo = n;
+    if (n >= obiettivo && obiettivo > 0) {
+      fila++;
+      if (fila > filaMax) filaMax = fila;
+    } else {
+      fila = 0;
+    }
+    final chiave = d.year * 12 + d.month;
+    perMese[chiave] = (perMese[chiave] ?? 0) + n;
+  }
+  final passiMese = perMese.values.fold<int>(0, (m, v) => v > m ? v : m);
+  return RecordPassi(massimo, filaMax, kmDaPassi(passiMese).floor());
+}

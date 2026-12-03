@@ -26,4 +26,11 @@ void main() {
   test('lista vuota', () {
     expect(calcolaStatistichePassi(const [], 8000).media, 0);
   });
+
+  test('record per le medaglie', () {
+    final r = recordPassi(giorni, 8000);
+    expect(r.giorno, 12000);
+    expect(r.fila, 2);
+    expect(r.kmMese, 28); // 38.000 passi × 0,75 m
+  });
 }
