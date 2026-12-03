@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../salute/salute_servizio.dart';
+import '../screens/passi_screen.dart';
 import '../screens/salute_screen.dart';
 import '../theme/app_theme.dart';
 
@@ -74,7 +75,10 @@ class _CardPassiState extends State<CardPassi> with WidgetsBindingObserver {
   }
 
   Future<void> _apri() async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => const SaluteScreen()));
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => _collegato ? const PassiScreen() : const SaluteScreen()),
+    );
     _carica();
   }
 
