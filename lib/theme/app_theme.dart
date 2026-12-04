@@ -130,6 +130,14 @@ Color tintaCategoria(String categoria) {
   return tintaAccento(intensita[categoria.trim().toLowerCase()] ?? 0.4, sfondo: AppColors.cardScuro);
 }
 
+/// Titoli grandi: in Classico restano in maiuscolo, in Acciaio diventano
+/// "Come una frase" (più leggeri da leggere).
+String testoTitolo(String testo) {
+  if (!stileAcciaio) return testo;
+  final t = testo.toLowerCase();
+  return t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
+}
+
 /// Font dei titoli. Classico: Oswald. Acciaio: Barlow, leggero sui numeri e
 /// titoli grandi, deciso sulle etichette piccole.
 TextStyle fontTitolo({
@@ -164,6 +172,8 @@ TextStyle fontTitolo({
   } else {
     final p = (fontWeight ?? textStyle?.fontWeight ?? FontWeight.w600).value;
     peso = p >= 600 ? FontWeight.w700 : FontWeight.w600;
+    // Spaziatura larga solo per le etichette in maiuscolo; i bottoni restano compatti.
+    if (letterSpacing != null && letterSpacing < 1.4) spaziatura = 0.2;
   }
   return GoogleFonts.barlow(
     textStyle: textStyle,

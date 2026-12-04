@@ -406,7 +406,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(nome.toUpperCase(), style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
+                Text(stileAcciaio ? nome : nome.toUpperCase(), style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(
                   '${formattaDurata(secondi)} · circa ${kcalCardio(nome, secondi, peso)} kcal',

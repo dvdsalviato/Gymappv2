@@ -308,7 +308,7 @@ class _PesoScreenState extends State<PesoScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!widget.incorporato) ...[
-            Text('PESO', style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1)),
+            Text(testoTitolo('PESO'), style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1)),
             const SizedBox(height: 14),
           ],
           _cardPesoAttuale(dati),

@@ -331,7 +331,7 @@ class _CorpoScreenState extends State<CorpoScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
             children: [
-              Text(tipiMisura[tipo]!.toUpperCase(),
+              Text(stileAcciaio ? tipiMisura[tipo]! : tipiMisura[tipo]!.toUpperCase(),
                   style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
               const SizedBox(height: 14),
               if (lista.length >= 2) _grafico(lista),

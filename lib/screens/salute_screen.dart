@@ -167,7 +167,7 @@ class _SaluteScreenState extends State<SaluteScreen> {
                     child: const Text('Scollega Health Connect'),
                   ),
                 ] else ...[
-                  Text('UN POSTO SOLO PER TUTTO',
+                  Text(testoTitolo('UN POSTO SOLO PER TUTTO'),
                       style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 6),
                   Text(

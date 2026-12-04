@@ -613,7 +613,7 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'PROGRESSI',
+                  testoTitolo('PROGRESSI'),
                   style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1),
                 ),
               ),

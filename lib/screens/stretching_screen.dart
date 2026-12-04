@@ -116,7 +116,7 @@ class _StretchingScreenState extends State<StretchingScreen> {
           children: [
             Icon(Icons.self_improvement, size: 72, color: AppColors.accento),
             const SizedBox(height: 14),
-            Text('FATTO!', style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700)),
+            Text(testoTitolo('FATTO!'), style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text('${(_secondiTotali / 60).round()} minuti di stretching. I muscoli ringraziano.',
                 textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade500)),
@@ -155,7 +155,7 @@ class _StretchingScreenState extends State<StretchingScreen> {
             ),
           ),
           const Spacer(),
-          Text(a.nome.toUpperCase(),
+          Text(stileAcciaio ? a.nome : a.nome.toUpperCase(),
               textAlign: TextAlign.center, style: fontTitolo(fontSize: 30, fontWeight: FontWeight.w700)),
           if (a.perLato) ...[
             const SizedBox(height: 6),

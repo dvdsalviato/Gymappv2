@@ -278,7 +278,7 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                nome != null ? 'CIAO, ${nome.toUpperCase()}' : 'CIAO',
+                stileAcciaio ? (nome != null ? 'Ciao, $nome' : 'Ciao') : (nome != null ? 'CIAO, ${nome.toUpperCase()}' : 'CIAO'),
                 style: fontTitolo(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 0.6),
                 overflow: TextOverflow.ellipsis,
               ),

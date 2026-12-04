@@ -235,7 +235,7 @@ class _SchedaDaFotoScreenState extends State<SchedaDaFotoScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
-        Text('LA SCHEDA DEL TUO TRAINER', style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700)),
+        Text(testoTitolo('LA SCHEDA DEL TUO TRAINER'), style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
           'Fotografa il foglio, anche scritto a mano: Gymapp lo legge e crea le schede. '

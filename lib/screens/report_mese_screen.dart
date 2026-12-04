@@ -170,7 +170,7 @@ class _ReportMeseScreenState extends State<ReportMeseScreen> {
                 IconButton(onPressed: () => _sposta(-1), icon: const Icon(Icons.chevron_left)),
                 Expanded(
                   child: Text(
-                    '${nomiMesi[_mese.month - 1]} ${_mese.year}'.toUpperCase(),
+                    testoTitolo('${nomiMesi[_mese.month - 1]} ${_mese.year}'.toUpperCase()),
                     textAlign: TextAlign.center,
                     style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 1),
                   ),

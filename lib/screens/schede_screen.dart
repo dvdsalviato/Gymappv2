@@ -472,7 +472,7 @@ class _SchedeScreenState extends State<SchedeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('SCHEDE', style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                Text(testoTitolo('SCHEDE'), style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1)),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
