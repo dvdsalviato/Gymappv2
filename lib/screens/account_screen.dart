@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../amici/account_servizio.dart';
 import '../amici/backup_servizio.dart';
@@ -227,7 +226,7 @@ class _AccountScreenState extends State<AccountScreen> {
         children: [
           Icon(Icons.settings_suggest_outlined, color: AppColors.accento, size: 34),
           const SizedBox(height: 10),
-          Text(titolo, style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w600)),
+          Text(titolo, style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Text(testo, style: TextStyle(color: Colors.grey.shade400, height: 1.35)),
         ],
@@ -241,7 +240,7 @@ class _AccountScreenState extends State<AccountScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Accedi con Google', style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w600)),
+            Text('Accedi con Google', style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             Text(
               'Così ritrovi schede e storico su tutti i tuoi dispositivi (telefono, computer, iPad) e non li perdi se reinstalli l\'app.',
@@ -302,7 +301,7 @@ class _AccountScreenState extends State<AccountScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Backup nel cloud', style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w600)),
+          Text('Backup nel cloud', style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           if (_avvisoRete != null)
             Text(_avvisoRete!, style: const TextStyle(color: Colors.orangeAccent, fontSize: 13))

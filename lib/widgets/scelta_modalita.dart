@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/esercizio.dart';
@@ -32,7 +31,7 @@ Future<void> avviaAllenamento(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Come ti alleni oggi?', style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700)),
+              Text('Come ti alleni oggi?', style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700)),
               const SizedBox(height: 14),
               _Opzione(
                 icona: Icons.play_circle_outline,

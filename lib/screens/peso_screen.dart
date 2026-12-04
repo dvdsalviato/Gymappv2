@@ -1,6 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
 
@@ -156,7 +155,7 @@ class _PesoScreenState extends State<PesoScreen> {
             children: [
               Text(
                 ultimo == null ? '--' : _fmt(ultimo),
-                style: GoogleFonts.oswald(fontSize: 58, fontWeight: FontWeight.w700, height: 1.0),
+                style: fontTitolo(fontSize: 58, fontWeight: FontWeight.w700, height: 1.0),
               ),
               const SizedBox(width: 8),
               Padding(
@@ -309,7 +308,7 @@ class _PesoScreenState extends State<PesoScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!widget.incorporato) ...[
-            Text('PESO', style: GoogleFonts.oswald(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1)),
+            Text(testoTitolo('PESO'), style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1)),
             const SizedBox(height: 14),
           ],
           _cardPesoAttuale(dati),

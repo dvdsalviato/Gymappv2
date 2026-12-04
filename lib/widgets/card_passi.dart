@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../salute/salute_servizio.dart';
@@ -172,7 +171,7 @@ class _CardPassiState extends State<CardPassi> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 4),
                     Text(formatPassi(oggi),
-                        style: GoogleFonts.oswald(fontSize: 34, fontWeight: FontWeight.w700, height: 1.05)),
+                        style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700, height: 1.05)),
                     const SizedBox(height: 6),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(3),

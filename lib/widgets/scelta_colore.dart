@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/theme_controller.dart';
@@ -21,19 +20,40 @@ class SceltaColore extends StatelessWidget {
         builder: (context, scelto, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Colore dell\'app', style: GoogleFonts.oswald(fontSize: 20, fontWeight: FontWeight.w600)),
+            Text('Grafica', style: fontTitolo(fontSize: 20, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 10),
+            ValueListenableBuilder<String>(
+              valueListenable: ThemeController.stile,
+              builder: (context, stile, _) => SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'acciaio', label: Text('Acciaio'), icon: Icon(Icons.auto_awesome_outlined)),
+                    ButtonSegment(value: 'classico', label: Text('Classica'), icon: Icon(Icons.history)),
+                  ],
+                  selected: {stile == 'classico' ? 'classico' : 'acciaio'},
+                  onSelectionChanged: (v) => ThemeController.cambiaStile(v.first),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text('Colore dell\'app', style: fontTitolo(fontSize: 20, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Text(
               coloreAppAttuale.nome,
               style: TextStyle(color: Colors.grey.shade500),
             ),
             const SizedBox(height: 14),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
               children: [
-                for (var i = 0; i < paletteApp.length; i++)
+                for (final (i, c) in [
+                  for (var k = 0; k < paletteApp.length; k++) (k, paletteApp[k]),
+                  for (var k = 0; k < paletteExtra.length; k++) (indiceExtra + k, paletteExtra[k]),
+                ])
                   Semantics(
-                    label: paletteApp[i].nome,
+                    label: c.nome,
                     button: true,
                     selected: i == scelto,
                     child: GestureDetector(
@@ -43,7 +63,7 @@ class SceltaColore extends StatelessWidget {
                         width: 46,
                         height: 46,
                         decoration: BoxDecoration(
-                          color: scuro ? paletteApp[i].scuro : paletteApp[i].chiaro,
+                          color: scuro ? c.scuro : c.chiaro,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: i == scelto ? (scuro ? Colors.white : Colors.black) : Colors.transparent,

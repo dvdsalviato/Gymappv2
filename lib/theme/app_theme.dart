@@ -23,12 +23,25 @@ const List<ColoreApp> paletteApp = [
   ColoreApp('Arancio', Color(0xFFFB923C), Color(0xFFD35400)),
 ];
 
+/// Colori in più dello stile Acciaio (dopo l'indice del personalizzato, per
+/// non cambiare il significato delle scelte già salvate).
+const List<ColoreApp> paletteExtra = [
+  ColoreApp('Arancio segnale', Color(0xFFFF7A3D), Color(0xFFC2410C)),
+  ColoreApp('Cobalto', Color(0xFF6C93FF), Color(0xFF2F55D4)),
+  ColoreApp('Rosso', Color(0xFFFF5A5F), Color(0xFFC81E2B)),
+  ColoreApp('Viola', Color(0xFFB48CFF), Color(0xFF6D3FD8)),
+];
+
+/// Primo indice dei colori extra.
+const int indiceExtra = 6;
+
 /// Indice che indica "colore scelto con il cerchio".
 const int indiceColorePersonalizzato = 5;
 
 ColoreApp get coloreAppAttuale {
   final i = ThemeController.colore.value;
   if (i == indiceColorePersonalizzato) return coloreDaBase(Color(ThemeController.personalizzato.value));
+  if (i >= indiceExtra && i < indiceExtra + paletteExtra.length) return paletteExtra[i - indiceExtra];
   return paletteApp[(i >= 0 && i < paletteApp.length) ? i : 0];
 }
 
@@ -81,9 +94,97 @@ class AppColors {
       : coloreAppAttuale.scuro;
   static const grigioChip = Color(0xFFEDEDF0);
 
-  static const backgroundScuro = Color(0xFF0A0A0C);
-  static const cardScuro = Color(0xFF151519);
-  static const grigioChipScuro = Color(0xFF212126);
+  static Color get backgroundScuro => stileAcciaio ? const Color(0xFF0F1011) : const Color(0xFF0A0A0C);
+  static Color get cardScuro => stileAcciaio ? const Color(0xFF17181B) : const Color(0xFF151519);
+  static Color get grigioChipScuro => stileAcciaio ? const Color(0xFF222428) : const Color(0xFF212126);
+
+  /// Testo secondario e filo dei separatori dello stile Acciaio.
+  static const grigioAcciaio = Color(0xFF7A7C81);
+  static const filoAcciaio = Color(0xFF232529);
+}
+
+/// Stile grafico attivo: Acciaio (nuovo) o Classico.
+bool get stileAcciaio => ThemeController.stile.value != 'classico';
+
+/// Sfumatura dell'accento verso lo sfondo (1 = colore pieno, 0 = sfondo):
+/// l'identità di Acciaio sta nelle tinte dello stesso colore.
+Color tintaAccento(double quanto, {Color? sfondo}) =>
+    Color.lerp(sfondo ?? AppColors.backgroundScuro, AppColors.accento, quanto.clamp(0.0, 1.0))!;
+
+/// Tinta dell'accento per gruppo muscolare: stesso colore, intensità diverse.
+Color tintaCategoria(String categoria) {
+  const intensita = {
+    'petto': 1.0,
+    'spalle': 0.78,
+    'schiena': 0.6,
+    'dorso': 0.6,
+    'gambe': 0.46,
+    'glutei': 0.46,
+    'bicipiti': 0.34,
+    'tricipiti': 0.34,
+    'braccia': 0.34,
+    'core': 0.24,
+    'addominali': 0.24,
+    'cardio': 0.18,
+  };
+  return tintaAccento(intensita[categoria.trim().toLowerCase()] ?? 0.4, sfondo: AppColors.cardScuro);
+}
+
+/// Titoli grandi: in Classico restano in maiuscolo, in Acciaio diventano
+/// "Come una frase" (più leggeri da leggere).
+String testoTitolo(String testo) {
+  if (!stileAcciaio) return testo;
+  final t = testo.toLowerCase();
+  return t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
+}
+
+/// Font dei titoli. Classico: Oswald. Acciaio: Barlow, leggero sui numeri e
+/// titoli grandi, deciso sulle etichette piccole.
+TextStyle fontTitolo({
+  TextStyle? textStyle,
+  Color? color,
+  double? fontSize,
+  FontWeight? fontWeight,
+  double? letterSpacing,
+  double? height,
+  FontStyle? fontStyle,
+}) {
+  if (!stileAcciaio) {
+    return GoogleFonts.oswald(
+      textStyle: textStyle,
+      color: color,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      height: height,
+      fontStyle: fontStyle,
+    );
+  }
+  final dimensione = fontSize ?? textStyle?.fontSize ?? 16;
+  FontWeight peso;
+  double? spaziatura = letterSpacing;
+  if (dimensione >= 34) {
+    peso = FontWeight.w300;
+    spaziatura = -dimensione * 0.025;
+  } else if (dimensione >= 22) {
+    peso = FontWeight.w400;
+    spaziatura = (letterSpacing ?? 0) > 1.2 ? letterSpacing : -0.3;
+  } else {
+    final p = (fontWeight ?? textStyle?.fontWeight ?? FontWeight.w600).value;
+    peso = p >= 600 ? FontWeight.w700 : FontWeight.w600;
+    // Spaziatura larga solo per le etichette in maiuscolo; i bottoni restano compatti.
+    if (letterSpacing != null && letterSpacing < 1.4) spaziatura = 0.2;
+  }
+  return GoogleFonts.barlow(
+    textStyle: textStyle,
+    color: color,
+    fontSize: fontSize,
+    fontWeight: peso,
+    letterSpacing: spaziatura,
+    height: height,
+    fontStyle: fontStyle,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }
 
 Color coloreCard(BuildContext context) =>
@@ -93,16 +194,27 @@ Color coloreChip(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark ? AppColors.grigioChipScuro : AppColors.grigioChip;
 
 /// Colore delle card "rialzate" (un grigio-nero leggermente più chiaro dello sfondo).
-Color coloreSuperficie(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1E1E24) : Colors.white;
+Color coloreSuperficie(BuildContext context) => Theme.of(context).brightness == Brightness.dark
+    ? (stileAcciaio ? const Color(0xFF1C1D21) : const Color(0xFF1E1E24))
+    : Colors.white;
 
 /// Raggio degli angoli dei pannelli: squadrati il giusto, non "a bolla".
-const double raggioPannello = 12;
+const double raggioPannello = 16;
 
 /// Fondo dei pannelli: leggera sfumatura (luce dall'alto a sinistra) e un
 /// filo di bordo, invece del riquadro piatto molto arrotondato.
 BoxDecoration pannello(BuildContext context, {double raggio = raggioPannello, Color? bordo}) {
   final scuro = Theme.of(context).brightness == Brightness.dark;
+  if (stileAcciaio) {
+    // Acciaio: piatto, grafite, un filo di bordo. Niente sfumature.
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(raggio + 4),
+      color: scuro ? AppColors.cardScuro : Colors.white,
+      border: Border.all(
+        color: bordo ?? (scuro ? Colors.white.withValues(alpha: 0.055) : Colors.black.withValues(alpha: 0.07)),
+      ),
+    );
+  }
   return BoxDecoration(
     borderRadius: BorderRadius.circular(raggio),
     gradient: LinearGradient(
@@ -118,6 +230,48 @@ BoxDecoration pannello(BuildContext context, {double raggio = raggioPannello, Co
   );
 }
 
+/// Pannello "in evidenza" di Acciaio: velatura dell'accento, bordo dell'accento
+/// e un anello decorativo nell'angolo. Nello stile classico è un pannello normale.
+BoxDecoration pannelloEvidenza(BuildContext context) {
+  if (!stileAcciaio) return pannello(context, bordo: AppColors.accento.withValues(alpha: 0.5));
+  final scuro = Theme.of(context).brightness == Brightness.dark;
+  final base = scuro ? AppColors.cardScuro : Colors.white;
+  return BoxDecoration(
+    borderRadius: BorderRadius.circular(raggioPannello + 8),
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color.lerp(base, AppColors.accento, 0.2)!, base],
+      stops: const [0, 0.7],
+    ),
+    border: Border.all(color: AppColors.accento.withValues(alpha: 0.42), width: 1.2),
+  );
+}
+
+/// Anello decorativo nell'angolo dei pannelli in evidenza (solo Acciaio).
+class AnelloDecorativo extends StatelessWidget {
+  const AnelloDecorativo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!stileAcciaio) return const SizedBox.shrink();
+    return Positioned(
+      right: -50,
+      top: -50,
+      child: IgnorePointer(
+        child: Container(
+          width: 190,
+          height: 190,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.accento.withValues(alpha: 0.13), width: 26),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Titolo di sezione: tacca colorata + testo spaziato in maiuscolo.
 class TitoloSezione extends StatelessWidget {
   final String testo;
@@ -127,6 +281,27 @@ class TitoloSezione extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (stileAcciaio) {
+      return Padding(
+        padding: padding,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                testo.toUpperCase(),
+                style: GoogleFonts.barlow(
+                  color: AppColors.grigioAcciaio,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11.5,
+                  letterSpacing: 2.6,
+                ),
+              ),
+            ),
+            if (azione != null) azione!,
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: padding,
       child: Row(
@@ -164,16 +339,18 @@ TextTheme _testi(Color colore, Brightness b) {
       .apply(bodyColor: colore, displayColor: colore);
   final corpo = GoogleFonts.barlowTextTheme(base);
   return corpo.copyWith(
-    headlineSmall: GoogleFonts.oswald(
+    headlineSmall: fontTitolo(
         textStyle: corpo.headlineSmall, fontWeight: FontWeight.bold),
-    titleLarge: GoogleFonts.oswald(
+    titleLarge: fontTitolo(
         textStyle: corpo.titleLarge, fontWeight: FontWeight.w600, letterSpacing: 0.6),
-    titleMedium: GoogleFonts.oswald(
+    titleMedium: fontTitolo(
         textStyle: corpo.titleMedium, fontWeight: FontWeight.w500, letterSpacing: 0.4),
-    labelLarge: GoogleFonts.oswald(
+    labelLarge: fontTitolo(
         textStyle: corpo.labelLarge, fontWeight: FontWeight.w500, letterSpacing: 0.8),
   );
 }
+
+BorderRadius get _raggioBottoni => BorderRadius.circular(stileAcciaio ? 14 : 12);
 
 ThemeData _costruisci({
   required Brightness b,
@@ -208,14 +385,14 @@ ThemeData _costruisci({
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
-      titleTextStyle: GoogleFonts.oswald(
+      titleTextStyle: fontTitolo(
           fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: testo),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: superficie,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      titleTextStyle: GoogleFonts.oswald(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(stileAcciaio ? 22 : 16)),
+      titleTextStyle: fontTitolo(
           fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: 0.4, color: testo),
       contentTextStyle: GoogleFonts.barlow(fontSize: 15, height: 1.4, color: testo.withValues(alpha: 0.8)),
     ),
@@ -234,28 +411,56 @@ ThemeData _costruisci({
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: accento,
-        textStyle: GoogleFonts.oswald(fontSize: 16, fontWeight: FontWeight.w500, letterSpacing: 0.6),
+        textStyle: fontTitolo(fontSize: 16, fontWeight: FontWeight.w500, letterSpacing: 0.6),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        side: BorderSide(color: testo.withValues(alpha: 0.16)),
+        shape: RoundedRectangleBorder(borderRadius: _raggioBottoni),
+        side: BorderSide(color: testo.withValues(alpha: stileAcciaio ? 0.14 : 0.16)),
+        textStyle: fontTitolo(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: _raggioBottoni),
+        selectedBackgroundColor: stileAcciaio ? accento.withValues(alpha: 0.16) : null,
+        selectedForegroundColor: stileAcciaio ? accento : null,
+        side: stileAcciaio ? BorderSide(color: testo.withValues(alpha: 0.12)) : null,
       ),
     ),
-    dividerTheme: DividerThemeData(color: testo.withValues(alpha: 0.08), thickness: 1),
+    dividerTheme: DividerThemeData(color: testo.withValues(alpha: stileAcciaio ? 0.07 : 0.08), thickness: 1),
+    listTileTheme: stileAcciaio
+        ? ListTileThemeData(
+            titleTextStyle: GoogleFonts.barlow(fontSize: 16, fontWeight: FontWeight.w600, color: testo),
+            subtitleTextStyle: GoogleFonts.barlow(fontSize: 13.5, color: AppColors.grigioAcciaio),
+            iconColor: AppColors.grigioAcciaio,
+          )
+        : null,
+    chipTheme: stileAcciaio
+        ? ChipThemeData(
+            backgroundColor: chip,
+            selectedColor: accento.withValues(alpha: 0.18),
+            side: BorderSide.none,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            labelStyle: GoogleFonts.barlow(fontSize: 14, fontWeight: FontWeight.w600, color: testo),
+          )
+        : null,
+    sliderTheme: stileAcciaio
+        ? SliderThemeData(
+            activeTrackColor: accento,
+            inactiveTrackColor: testo.withValues(alpha: 0.1),
+            thumbColor: accento,
+            overlayColor: accento.withValues(alpha: 0.12),
+          )
+        : null,
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: accento,
-        foregroundColor: Colors.black,
+        foregroundColor: stileAcciaio ? const Color(0xFF101113) : Colors.black,
         minimumSize: const Size.fromHeight(56),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
-        textStyle: GoogleFonts.oswald(
+        shape: RoundedRectangleBorder(borderRadius: _raggioBottoni),
+        textStyle: fontTitolo(
             fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: 1),
       ),
     ),
@@ -267,22 +472,36 @@ ThemeData _costruisci({
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
       ),
+      focusedBorder: stileAcciaio
+          ? OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(color: accento.withValues(alpha: 0.7), width: 1.2),
+            )
+          : null,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: card,
-      indicatorColor: accento.withValues(alpha: opacitaIndicatore),
+      backgroundColor: stileAcciaio ? sfondo : card,
+      indicatorColor: accento.withValues(alpha: stileAcciaio ? 0.14 : opacitaIndicatore),
+      surfaceTintColor: Colors.transparent,
+      iconTheme: stileAcciaio
+          ? WidgetStateProperty.resolveWith(
+              (s) => IconThemeData(color: s.contains(WidgetState.selected) ? accento : AppColors.grigioAcciaio),
+            )
+          : null,
       labelTextStyle: WidgetStateProperty.all(
-        GoogleFonts.oswald(
+        fontTitolo(
             fontSize: 13, fontWeight: FontWeight.w500, letterSpacing: 0.6, color: testo),
       ),
     ),
     drawerTheme: DrawerThemeData(backgroundColor: card),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: card,
+      backgroundColor: stileAcciaio ? superficie : card,
       surfaceTintColor: Colors.transparent,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      showDragHandle: stileAcciaio ? true : null,
+      dragHandleColor: stileAcciaio ? testo.withValues(alpha: 0.2) : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(stileAcciaio ? 26 : 20)),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -292,9 +511,18 @@ ThemeData _costruisci({
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: accento,
-      contentTextStyle: const TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      // Acciaio: avviso grafite con il filo dell'accento; Classico: pieno colore.
+      backgroundColor: stileAcciaio && b == Brightness.dark ? const Color(0xFF26282C) : accento,
+      contentTextStyle: stileAcciaio && b == Brightness.dark
+          ? GoogleFonts.barlow(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)
+          : const TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
+      actionTextColor: accento,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(stileAcciaio ? 14 : 10),
+        side: stileAcciaio && b == Brightness.dark
+            ? BorderSide(color: accento.withValues(alpha: 0.35))
+            : BorderSide.none,
+      ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: accento),
     switchTheme: SwitchThemeData(
@@ -324,8 +552,8 @@ ThemeData buildDarkTheme() => _costruisci(
       sfondo: AppColors.backgroundScuro,
       card: AppColors.cardScuro,
       chip: AppColors.grigioChipScuro,
-      testo: Colors.white,
+      testo: stileAcciaio ? const Color(0xFFECECE9) : Colors.white,
       hint: Colors.grey.shade600,
       opacitaIndicatore: 0.25,
-      superficie: const Color(0xFF1E1E24),
+      superficie: stileAcciaio ? const Color(0xFF1C1D21) : const Color(0xFF1E1E24),
     );

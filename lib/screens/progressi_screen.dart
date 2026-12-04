@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/muscoli.dart';
 import '../data/progressione.dart';
@@ -228,7 +227,7 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(valore, style: GoogleFonts.oswald(fontSize: 30, fontWeight: FontWeight.w700, height: 1)),
+        Text(valore, style: fontTitolo(fontSize: 30, fontWeight: FontWeight.w700, height: 1)),
         const SizedBox(height: 4),
         Text(etichetta, style: TextStyle(color: Colors.grey.shade500, fontSize: 12, height: 1.2)),
       ],
@@ -272,7 +271,7 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('$fila', style: GoogleFonts.oswald(fontSize: 52, fontWeight: FontWeight.w700, height: 1)),
+              Text('$fila', style: fontTitolo(fontSize: 52, fontWeight: FontWeight.w700, height: 1)),
               const SizedBox(width: 10),
               Expanded(
                 child: Padding(
@@ -286,7 +285,7 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('$_ultimi30', style: GoogleFonts.oswald(fontSize: 28, fontWeight: FontWeight.w700, height: 1)),
+                  Text('$_ultimi30', style: fontTitolo(fontSize: 28, fontWeight: FontWeight.w700, height: 1)),
                   Text('in 30 giorni', style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
                 ],
               ),
@@ -428,7 +427,7 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
                   style: TextStyle(color: Colors.grey.shade500, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               const SizedBox(width: 10),
-              Text('$n', style: GoogleFonts.oswald(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text('$n', style: fontTitolo(fontSize: 18, fontWeight: FontWeight.w700)),
             ],
           ),
           const SizedBox(height: 6),
@@ -518,7 +517,7 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
                             ),
                           Text(
                             '${formatKg(m.carico)} kg × ${m.rep}',
-                            style: GoogleFonts.oswald(fontSize: 18, fontWeight: FontWeight.w700),
+                            style: fontTitolo(fontSize: 18, fontWeight: FontWeight.w700),
                           ),
                           Icon(Icons.chevron_right, color: Colors.grey.shade500, size: 20),
                         ],
@@ -614,8 +613,8 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'PROGRESSI',
-                  style: GoogleFonts.oswald(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1),
+                  testoTitolo('PROGRESSI'),
+                  style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1),
                 ),
               ),
               TextButton.icon(

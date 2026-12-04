@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../db/database_helper.dart';
 import '../models/scheda.dart';
@@ -112,7 +111,7 @@ class _ArchivioScreenState extends State<ArchivioScreen> {
                   s.nome,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.oswald(fontSize: 20, fontWeight: FontWeight.w700),
+                  style: fontTitolo(fontSize: 20, fontWeight: FontWeight.w700),
                 ),
                 Text(
                   '${n == 1 ? '1 esercizio' : '$n esercizi'} · ${_quando(_ultime[s.id])}',

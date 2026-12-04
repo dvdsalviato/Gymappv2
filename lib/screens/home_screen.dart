@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../data/coach.dart';
 import '../data/medaglie.dart';
 import '../data/piano_carichi.dart';
@@ -279,8 +278,8 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                nome != null ? 'CIAO, ${nome.toUpperCase()}' : 'CIAO',
-                style: GoogleFonts.oswald(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+                stileAcciaio ? (nome != null ? 'Ciao, $nome' : 'Ciao') : (nome != null ? 'CIAO, ${nome.toUpperCase()}' : 'CIAO'),
+                style: fontTitolo(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 0.6),
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
@@ -299,19 +298,29 @@ class _HomeScreenState extends State<HomeScreen> {
     final pausa = GestoreSessione.inPausa;
     final inCorso = inizio != null;
 
-    return Container(
+    // Acciaio: la card di oggi è quella "in evidenza" (velatura e bordo dell'accento).
+    final evidenza = stileAcciaio && (inCorso || _prossima != null);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(evidenza ? raggioPannello + 8 : 14),
+      child: Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
-      decoration: pannello(context, raggio: 14, bordo: inCorso ? AppColors.accento.withValues(alpha: 0.5) : null),
-      child: Column(
+      decoration: evidenza
+          ? pannelloEvidenza(context)
+          : pannello(context, raggio: 14, bordo: inCorso ? AppColors.accento.withValues(alpha: 0.5) : null),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          if (evidenza) const AnelloDecorativo(),
+          Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             inCorso
                 ? (pausa != null ? 'ALLENAMENTO IN PAUSA' : 'ALLENAMENTO IN CORSO')
-                : (_prossima != null ? 'PROSSIMO ALLENAMENTO' : 'ALLENAMENTO'),
+                : (_prossima != null ? (stileAcciaio ? 'OGGI' : 'PROSSIMO ALLENAMENTO') : 'ALLENAMENTO'),
             style: TextStyle(
-              color: inCorso ? AppColors.accento : Colors.grey.shade500,
+              color: inCorso || evidenza ? AppColors.accento : Colors.grey.shade500,
               fontWeight: FontWeight.w700,
               fontSize: 12,
               letterSpacing: 1.4,
@@ -321,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (inCorso) ...[
             Text(
               _durata(DateTime.now().difference(inizio)),
-              style: GoogleFonts.oswald(fontSize: 56, fontWeight: FontWeight.w700, height: 1.05),
+              style: fontTitolo(fontSize: 56, fontWeight: FontWeight.w700, height: 1.05),
             ),
             if (pausa != null)
               Text(pausa.nomeScheda, style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.w600)),
@@ -334,10 +343,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
           ] else if (_prossima != null) ...[
             Text(
-              _prossima!.nome.toUpperCase(),
+              stileAcciaio ? _prossima!.nome : _prossima!.nome.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.oswald(fontSize: 38, fontWeight: FontWeight.w700, height: 1.1),
+              style: fontTitolo(fontSize: stileAcciaio ? 50 : 38, fontWeight: FontWeight.w700, height: 1.1),
             ),
             Text(
               '${_eserciziProssima == 1 ? '1 esercizio' : '$_eserciziProssima esercizi'} · ${_quando(_ultimaProssima)}',
@@ -374,7 +383,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ] else ...[
             Text(
               'Nessun allenamento in corso',
-              style: GoogleFonts.oswald(fontSize: 26, fontWeight: FontWeight.w600),
+              style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Text(
@@ -389,6 +398,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ],
+      ),
+        ],
+      ),
       ),
     );
   }
@@ -453,7 +465,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Text(
               valore,
-              style: GoogleFonts.oswald(fontSize: 30, fontWeight: FontWeight.w700, height: 1.0),
+              style: fontTitolo(fontSize: 30, fontWeight: FontWeight.w700, height: 1.0),
             ),
             const SizedBox(height: 6),
             Text(etichetta, style: TextStyle(color: Colors.grey.shade500, fontSize: 12, fontWeight: FontWeight.w600)),
@@ -509,7 +521,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: CustomPaint(
                 painter: _AnelloPainter(progresso.toDouble()),
                 child: Center(
-                  child: Text('$fatto/$ob', style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700)),
+                  child: Text('$fatto/$ob', style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700)),
                 ),
               ),
             ),
@@ -527,7 +539,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     mancano <= 0
                         ? 'Obiettivo raggiunto! 🔥'
                         : (mancano == 1 ? 'Ti manca 1 allenamento' : 'Ti mancano $mancano allenamenti'),
-                    style: GoogleFonts.oswald(fontSize: 20, fontWeight: FontWeight.w600, height: 1.15),
+                    style: fontTitolo(fontSize: 20, fontWeight: FontWeight.w600, height: 1.15),
                   ),
                   const SizedBox(height: 4),
                   Text('Tocca per cambiarlo', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
@@ -573,7 +585,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     s.settimane == 0
                         ? 'Inizia la tua serie'
                         : '${s.settimane} ${s.settimane == 1 ? 'settimana' : 'settimane'} di fila',
-                    style: GoogleFonts.oswald(fontSize: 20, fontWeight: FontWeight.w600),
+                    style: fontTitolo(fontSize: 20, fontWeight: FontWeight.w600),
                   ),
                   Text(
                     s.settimane == 0 ? 'Raggiungi l\'obiettivo questa settimana' : 'con l\'obiettivo raggiunto',
@@ -587,7 +599,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Text(
                   '$_medaglieSbloccate/${medaglie.length}',
-                  style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.accento),
+                  style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.accento),
                 ),
                 Text('MEDAGLIE', style: TextStyle(color: Colors.grey.shade500, fontSize: 10, letterSpacing: 1.2)),
               ],
@@ -633,7 +645,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   testo.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.oswald(fontWeight: FontWeight.w600, fontSize: 13, letterSpacing: 0.8),
+                  style: fontTitolo(fontWeight: FontWeight.w600, fontSize: 13, letterSpacing: 0.8),
                 ),
               ],
             ),

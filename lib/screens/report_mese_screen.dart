@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/progressione.dart' show formatKg;
 import '../data/report_mese.dart';
@@ -126,7 +125,7 @@ class _ReportMeseScreenState extends State<ReportMeseScreen> {
                   style: TextStyle(
                       color: Colors.grey.shade500, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.3)),
               const SizedBox(height: 2),
-              Text(valore, style: GoogleFonts.oswald(fontSize: 26, fontWeight: FontWeight.w700)),
+              Text(valore, style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700)),
               confronto,
             ],
           ),
@@ -171,9 +170,9 @@ class _ReportMeseScreenState extends State<ReportMeseScreen> {
                 IconButton(onPressed: () => _sposta(-1), icon: const Icon(Icons.chevron_left)),
                 Expanded(
                   child: Text(
-                    '${nomiMesi[_mese.month - 1]} ${_mese.year}'.toUpperCase(),
+                    testoTitolo('${nomiMesi[_mese.month - 1]} ${_mese.year}'.toUpperCase()),
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 1),
+                    style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 1),
                   ),
                 ),
                 IconButton(
@@ -249,7 +248,7 @@ class _ReportMeseScreenState extends State<ReportMeseScreen> {
                                   style: const TextStyle(fontWeight: FontWeight.w600)),
                             ),
                             Text('${formatKg(rec.carico)} kg × ${rec.rep}',
-                                style: GoogleFonts.oswald(fontSize: 17, fontWeight: FontWeight.w700)),
+                                style: fontTitolo(fontSize: 17, fontWeight: FontWeight.w700)),
                             const SizedBox(width: 8),
                             Text('+${rec.miglioramento.toStringAsFixed(0)}%',
                                 style: TextStyle(color: AppColors.accento, fontWeight: FontWeight.w800, fontSize: 12)),
@@ -290,7 +289,7 @@ class _ReportMeseScreenState extends State<ReportMeseScreen> {
             Row(
               children: [
                 Text('${formatKg(r.pesoInizio!)} → ${formatKg(r.pesoFine!)} kg',
-                    style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700)),
+                    style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
                 const SizedBox(width: 10),
                 Text(
                   '${r.pesoFine! >= r.pesoInizio! ? '+' : '−'}${formatKg((r.pesoFine! - r.pesoInizio!).abs())} kg',

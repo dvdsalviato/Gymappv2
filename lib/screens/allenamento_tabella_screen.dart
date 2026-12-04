@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../amici/backup_servizio.dart';
 import '../data/piano_carichi.dart';
@@ -484,7 +483,7 @@ class _AllenamentoTabellaScreenState extends State<AllenamentoTabellaScreen> {
               children: [
                 Text('RECUPERO', style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
                 const SizedBox(width: 10),
-                Text('$m:$s', style: GoogleFonts.oswald(fontSize: 26, fontWeight: FontWeight.w700)),
+                Text('$m:$s', style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700)),
                 const Spacer(),
                 TextButton(onPressed: () => _cambiaRecupero(-15), child: const Text('−15')),
                 TextButton(onPressed: () => _cambiaRecupero(15), child: const Text('+15')),

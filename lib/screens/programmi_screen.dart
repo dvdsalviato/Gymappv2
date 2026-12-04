@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../data/catalogo_esercizi.dart';
 import '../data/programmi_pronti.dart';
 import '../data/tempo.dart';
@@ -81,7 +80,7 @@ class _ProgrammiScreenState extends State<ProgrammiScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(p.nome, style: GoogleFonts.oswald(fontSize: 23, fontWeight: FontWeight.w700)),
+              Text(p.nome, style: fontTitolo(fontSize: 23, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
@@ -188,7 +187,7 @@ class _AnteprimaProgrammaState extends State<_AnteprimaProgramma> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(g.nome, style: GoogleFonts.oswald(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.accento)),
+          Text(g.nome, style: fontTitolo(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.accento)),
           const SizedBox(height: 6),
           for (final e in g.esercizi)
             Padding(

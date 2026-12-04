@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../salute/salute_servizio.dart';
 import '../theme/app_theme.dart';
@@ -111,7 +110,7 @@ class _SaluteScreenState extends State<SaluteScreen> {
                                 fontSize: 11,
                                 letterSpacing: 1.3)),
                         Text(formatPassi(_obiettivo),
-                            style: GoogleFonts.oswald(fontSize: 28, fontWeight: FontWeight.w700)),
+                            style: fontTitolo(fontSize: 28, fontWeight: FontWeight.w700)),
                         Slider(
                           value: _obiettivo.toDouble(),
                           min: 3000,
@@ -168,8 +167,8 @@ class _SaluteScreenState extends State<SaluteScreen> {
                     child: const Text('Scollega Health Connect'),
                   ),
                 ] else ...[
-                  Text('UN POSTO SOLO PER TUTTO',
-                      style: GoogleFonts.oswald(fontSize: 26, fontWeight: FontWeight.w700)),
+                  Text(testoTitolo('UN POSTO SOLO PER TUTTO'),
+                      style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 6),
                   Text(
                     'Health Connect è l\'archivio salute di Android: Gymapp ci legge e ci scrive con il tuo permesso.',

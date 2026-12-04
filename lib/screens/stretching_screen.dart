@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vibration/vibration.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -117,7 +116,7 @@ class _StretchingScreenState extends State<StretchingScreen> {
           children: [
             Icon(Icons.self_improvement, size: 72, color: AppColors.accento),
             const SizedBox(height: 14),
-            Text('FATTO!', style: GoogleFonts.oswald(fontSize: 34, fontWeight: FontWeight.w700)),
+            Text(testoTitolo('FATTO!'), style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text('${(_secondiTotali / 60).round()} minuti di stretching. I muscoli ringraziano.',
                 textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade500)),
@@ -156,8 +155,8 @@ class _StretchingScreenState extends State<StretchingScreen> {
             ),
           ),
           const Spacer(),
-          Text(a.nome.toUpperCase(),
-              textAlign: TextAlign.center, style: GoogleFonts.oswald(fontSize: 30, fontWeight: FontWeight.w700)),
+          Text(stileAcciaio ? a.nome : a.nome.toUpperCase(),
+              textAlign: TextAlign.center, style: fontTitolo(fontSize: 30, fontWeight: FontWeight.w700)),
           if (a.perLato) ...[
             const SizedBox(height: 6),
             Container(
@@ -189,7 +188,7 @@ class _StretchingScreenState extends State<StretchingScreen> {
                     backgroundColor: Colors.white.withValues(alpha: 0.07),
                   ),
                 ),
-                Text('$_rimasti', style: GoogleFonts.oswald(fontSize: 56, fontWeight: FontWeight.w700)),
+                Text('$_rimasti', style: fontTitolo(fontSize: 56, fontWeight: FontWeight.w700)),
               ],
             ),
           ),

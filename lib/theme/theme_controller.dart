@@ -9,7 +9,11 @@ class ThemeController {
   /// Colore principale scelto (indice della palette in app_theme.dart).
   static final ValueNotifier<int> colore = ValueNotifier(0);
 
+  /// Stile grafico: 'acciaio' (nuovo, predefinito) o 'classico' (quello di prima).
+  static final ValueNotifier<String> stile = ValueNotifier('acciaio');
+
   static const _chiave = 'tema_scuro';
+  static const _chiaveStile = 'stile_grafica';
   static const _chiaveColore = 'colore_app';
   static const _chiavePersonalizzato = 'colore_personalizzato';
 
@@ -23,6 +27,13 @@ class ThemeController {
     modalita.value = scuro ? ThemeMode.dark : ThemeMode.light;
     personalizzato.value = prefs.getInt(_chiavePersonalizzato) ?? 0xFFA3E635;
     colore.value = prefs.getInt(_chiaveColore) ?? 0;
+    stile.value = prefs.getString(_chiaveStile) ?? 'acciaio';
+  }
+
+  static Future<void> cambiaStile(String nuovo) async {
+    stile.value = nuovo;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_chiaveStile, nuovo);
   }
 
   /// Usa un colore libero (indice [indicePersonalizzato] nella palette).

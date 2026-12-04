@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../amici/sync_servizio.dart';
 import '../db/database_helper.dart';
 import '../services/aggiornamenti.dart';
@@ -214,7 +213,7 @@ class _MainScreenState extends State<MainScreen> {
     final scuro = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: scuro ? const Color(0xFF0F0F13) : Colors.white,
+        color: scuro ? (stileAcciaio ? AppColors.backgroundScuro : const Color(0xFF0F0F13)) : Colors.white,
         border: Border(
           top: BorderSide(color: (scuro ? Colors.white : Colors.black).withValues(alpha: 0.08)),
         ),
@@ -238,7 +237,9 @@ class _MainScreenState extends State<MainScreen> {
                         HapticFeedback.selectionClick();
                         setState(() => _indice = i);
                       },
-                      child: Column(
+                      child: stileAcciaio
+                          ? _voceAcciaio(voci[i].$1, voci[i].$2, voci[i].$3, _indice == i)
+                          : Column(
                         children: [
                           AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
@@ -255,7 +256,7 @@ class _MainScreenState extends State<MainScreen> {
                           const SizedBox(height: 3),
                           Text(
                             voci[i].$3.toUpperCase(),
-                            style: GoogleFonts.oswald(
+                            style: fontTitolo(
                               fontSize: 10.5,
                               letterSpacing: 1.1,
                               fontWeight: FontWeight.w500,
@@ -271,6 +272,33 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Voce della barra in stile Acciaio: icona nell'accento, etichetta chiara e
+  /// una lineetta dell'accento sotto la voce attiva.
+  Widget _voceAcciaio(IconData spenta, IconData accesa, String etichetta, bool attiva) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(attiva ? accesa : spenta, size: 23, color: attiva ? AppColors.accento : AppColors.grigioAcciaio),
+        const SizedBox(height: 3),
+        Text(
+          etichetta,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: attiva ? FontWeight.w700 : FontWeight.w600,
+            color: attiva ? Theme.of(context).colorScheme.onSurface : AppColors.grigioAcciaio,
+          ),
+        ),
+        const SizedBox(height: 4),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 3,
+          width: attiva ? 18 : 0,
+          decoration: BoxDecoration(color: AppColors.accento, borderRadius: BorderRadius.circular(2)),
+        ),
+      ],
     );
   }
 }

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../data/muscoli.dart';
 import '../data/tempo.dart';
 import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
 
-const _coloreRiposo = Color(0xFF2E2E35);
-const _coloreNeutro = Color(0xFF24242A);
-const _coloreBasso = Color(0xFF5E9E2A);
-const _coloreOttimale = Color(0xFF39FF14);
+// Acciaio: scala nelle tinte dell'accento (più acceso = più volume),
+// arancio solo per l'eccesso. Classico: i verdi di prima.
+Color get _coloreRiposo => stileAcciaio ? const Color(0xFF26282C) : const Color(0xFF2E2E35);
+Color get _coloreNeutro => stileAcciaio ? const Color(0xFF1E2023) : const Color(0xFF24242A);
+Color get _coloreBasso => stileAcciaio ? tintaAccento(0.45, sfondo: const Color(0xFF26282C)) : const Color(0xFF5E9E2A);
+Color get _coloreOttimale => stileAcciaio ? AppColors.accento : const Color(0xFF39FF14);
 const _coloreAlto = Color(0xFFFF5A1F);
 
 Color coloreVolume(int n) {
@@ -235,7 +236,7 @@ class LegendaVolume extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const voci = [
+    final voci = [
       ('Riposo', _coloreRiposo),
       ('1-8', _coloreBasso),
       ('9-18', _coloreOttimale),
@@ -359,7 +360,7 @@ class _MappaMuscolareScreenState extends State<MappaMuscolareScreen> {
                   Expanded(
                     child: Text(
                       m.nome.toUpperCase(),
-                      style: GoogleFonts.oswald(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: 0.8),
+                      style: fontTitolo(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: 0.8),
                     ),
                   ),
                   Text('$n serie', style: TextStyle(color: AppColors.accento, fontWeight: FontWeight.w700, fontSize: 16)),

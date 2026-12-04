@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/muscoli.dart';
@@ -142,7 +141,7 @@ class _CardStoria extends StatelessWidget {
             children: [
               Text(valore,
                   maxLines: 1,
-                  style: GoogleFonts.oswald(color: testo, fontSize: 30, fontWeight: FontWeight.w700, height: 1)),
+                  style: fontTitolo(color: testo, fontSize: 30, fontWeight: FontWeight.w700, height: 1)),
               const SizedBox(height: 2),
               Text(etichetta,
                   style: TextStyle(color: secondario, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
@@ -161,7 +160,7 @@ class _CardStoria extends StatelessWidget {
           Row(
             children: [
               Text('GYMAPP',
-                  style: GoogleFonts.oswald(color: evidenza, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 3)),
+                  style: fontTitolo(color: evidenza, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 3)),
               const Spacer(),
               Text('${oggi.day} ${mesi[oggi.month - 1]}',
                   style: TextStyle(color: secondario, fontSize: 12, fontWeight: FontWeight.w600)),
@@ -175,7 +174,7 @@ class _CardStoria extends StatelessWidget {
             r.nomeScheda.toUpperCase(),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.oswald(color: testo, fontSize: 44, fontWeight: FontWeight.w700, height: 1.02),
+            style: fontTitolo(color: testo, fontSize: 44, fontWeight: FontWeight.w700, height: 1.02),
           ),
           const SizedBox(height: 22),
           Row(children: [numero(_durata, 'DURATA'), numero(_volume, 'VOLUME')]),
@@ -209,7 +208,7 @@ class _CardStoria extends StatelessWidget {
                               ),
                               Text(
                                 '${formatKg(e.caricoMax)} kg${e.record ? '  🏆' : ''}',
-                                style: GoogleFonts.oswald(
+                                style: fontTitolo(
                                   color: e.record ? evidenza : testo,
                                   fontSize: 19,
                                   fontWeight: FontWeight.w700,

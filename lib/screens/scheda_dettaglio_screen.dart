@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../data/piano_carichi.dart';
 import '../data/tempo.dart';
 import '../db/database_helper.dart';
@@ -108,7 +107,7 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
         decoration: BoxDecoration(color: coloreCard(context), borderRadius: BorderRadius.circular(18)),
         child: Column(
           children: [
-            Text(valore, style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700, height: 1.1)),
+            Text(valore, style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700, height: 1.1)),
             const SizedBox(height: 2),
             Text(etichetta, style: TextStyle(color: Colors.grey.shade500, fontSize: 12, fontWeight: FontWeight.w600)),
           ],
@@ -174,7 +173,7 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
       case StatoPiano.riduci:
         return const Color(0xFFFFB020);
       case StatoPiano.stima:
-        return const Color(0xFF5AC8FA);
+        return stileAcciaio ? tintaAccento(0.6, sfondo: Colors.white) : const Color(0xFF5AC8FA);
       default:
         return Colors.grey.shade400;
     }
@@ -262,7 +261,7 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(p.titolo, style: GoogleFonts.oswald(fontSize: 26, fontWeight: FontWeight.w700, color: _colorePiano(p.stato))),
+              Text(p.titolo, style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700, color: _colorePiano(p.stato))),
               const SizedBox(height: 8),
               Text(p.testo, style: const TextStyle(fontSize: 15, height: 1.4)),
               if (p.ultimaVolta != null) ...[
@@ -289,9 +288,20 @@ class _SchedaDettaglioScreenState extends State<SchedaDettaglioScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
-      decoration: BoxDecoration(color: coloreCard(context), borderRadius: BorderRadius.circular(20)),
+      decoration: stileAcciaio
+          ? pannello(context)
+          : BoxDecoration(color: coloreCard(context), borderRadius: BorderRadius.circular(20)),
       child: Row(
         children: [
+          // Acciaio: barretta con la tinta del gruppo muscolare.
+          if (stileAcciaio) ...[
+            Container(
+              width: 4,
+              height: 44,
+              decoration: BoxDecoration(color: tintaCategoria(e.categoria), borderRadius: BorderRadius.circular(2)),
+            ),
+            const SizedBox(width: 10),
+          ],
           MiniaturaEsercizio(nomeEsercizio: e.nome, numero: indice + 1, aTempo: e.aTempo),
           const SizedBox(width: 12),
           Expanded(
