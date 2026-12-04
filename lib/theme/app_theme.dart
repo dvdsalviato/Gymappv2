@@ -115,17 +115,17 @@ Color tintaAccento(double quanto, {Color? sfondo}) =>
 Color tintaCategoria(String categoria) {
   const intensita = {
     'petto': 1.0,
-    'schiena': 0.8,
-    'dorso': 0.8,
-    'gambe': 0.62,
-    'glutei': 0.62,
-    'spalle': 0.9,
-    'bicipiti': 0.48,
-    'tricipiti': 0.48,
-    'braccia': 0.48,
-    'core': 0.36,
-    'addominali': 0.36,
-    'cardio': 0.28,
+    'spalle': 0.78,
+    'schiena': 0.6,
+    'dorso': 0.6,
+    'gambe': 0.46,
+    'glutei': 0.46,
+    'bicipiti': 0.34,
+    'tricipiti': 0.34,
+    'braccia': 0.34,
+    'core': 0.24,
+    'addominali': 0.24,
+    'cardio': 0.18,
   };
   return tintaAccento(intensita[categoria.trim().toLowerCase()] ?? 0.4, sfondo: AppColors.cardScuro);
 }

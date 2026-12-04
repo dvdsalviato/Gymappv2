@@ -933,7 +933,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                 height: dimensione,
                 child: CircularProgressIndicator(
                   value: progresso.toDouble(),
-                  strokeWidth: 10,
+                  strokeWidth: stileAcciaio ? 5 : 10,
                   strokeCap: StrokeCap.round,
                   backgroundColor: coloreChip(context),
                   valueColor: AlwaysStoppedAnimation(AppColors.accento),
@@ -1588,30 +1588,35 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
   }
 
   Widget _hero(String serie, String nome, String? note) {
+    // Acciaio: card scura "in evidenza"; Classico: blocco pieno del colore.
+    final acciaio = stileAcciaio;
+    final testo = acciaio ? Theme.of(context).colorScheme.onSurface : Colors.black;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.accento,
-        borderRadius: BorderRadius.circular(28),
-      ),
+      decoration: acciaio
+          ? pannelloEvidenza(context)
+          : BoxDecoration(
+              color: AppColors.accento,
+              borderRadius: BorderRadius.circular(28),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             serie,
-            style: const TextStyle(
-              color: Colors.black87,
+            style: TextStyle(
+              color: acciaio ? AppColors.accento : Colors.black87,
               fontWeight: FontWeight.w700,
-              fontSize: 14,
-              letterSpacing: 1.4,
+              fontSize: acciaio ? 12.5 : 14,
+              letterSpacing: acciaio ? 2.2 : 1.4,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             nome,
             style: fontTitolo(
-              color: Colors.black,
+              color: testo,
               fontSize: 30,
               fontWeight: FontWeight.w700,
               height: 1.1,
@@ -1621,7 +1626,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
             const SizedBox(height: 8),
             Text(
               '📝 $note',
-              style: const TextStyle(color: Colors.black87, fontStyle: FontStyle.italic),
+              style: TextStyle(color: acciaio ? AppColors.grigioAcciaio : Colors.black87, fontStyle: FontStyle.italic),
             ),
           ],
         ],
