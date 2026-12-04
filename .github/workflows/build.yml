@@ -141,14 +141,16 @@ jobs:
           flutter build web --release --base-href "/" \
             --dart-define=BUILD_NUMBER=${{ github.run_number }}
 
-      - name: Salva la webapp di prova
-        # Sulle build di prova (altri rami) la webapp si scarica per controllarla.
+      - name: Salva la webapp di prova nel ramo anteprima-web
+        # Sulle build di prova (altri rami) la webapp va in un ramo a parte,
+        # così si può aprire e controllare prima di pubblicare.
         if: github.ref != 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: webapp
-          path: build/web
-          retention-days: 3
+        run: |
+          cd build/web
+          git init -q -b anteprima-web
+          git -c user.name="GitHub Actions" -c user.email="actions@github.com" add -A
+          git -c user.name="GitHub Actions" -c user.email="actions@github.com" commit -q -m "Anteprima web da ${GITHUB_REF_NAME} (#${{ github.run_number }})"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" anteprima-web
 
       - name: Pubblica su Firebase Hosting (gymapp27.web.app)
         # Le build di prova lanciate a mano su un altro ramo non si pubblicano.
