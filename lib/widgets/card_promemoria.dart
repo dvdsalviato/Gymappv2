@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../services/promemoria.dart';
 import '../theme/app_theme.dart';
@@ -72,7 +71,7 @@ class _CardPromemoriaState extends State<CardPromemoria> {
               Expanded(
                 child: Text(
                   'Promemoria allenamento',
-                  style: GoogleFonts.oswald(fontSize: 20, fontWeight: FontWeight.w600),
+                  style: fontTitolo(fontSize: 20, fontWeight: FontWeight.w600),
                 ),
               ),
             ],

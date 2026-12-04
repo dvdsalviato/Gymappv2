@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
@@ -208,7 +207,7 @@ class _CorpoScreenState extends State<CorpoScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('REGISTRA MISURE', style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700)),
+                Text('REGISTRA MISURE', style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text('Compila solo quelle che vuoi. Misura sempre a riposo, al mattino.',
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
@@ -312,7 +311,7 @@ class _CorpoScreenState extends State<CorpoScreen> {
                 ),
               ),
             Text('${_fmt(ultima)} ${unitaMisura(tipo)}',
-                style: GoogleFonts.oswald(fontSize: 18, fontWeight: FontWeight.w700)),
+                style: fontTitolo(fontSize: 18, fontWeight: FontWeight.w700)),
             Icon(Icons.chevron_right, color: Colors.grey.shade500, size: 20),
           ],
         ),
@@ -333,7 +332,7 @@ class _CorpoScreenState extends State<CorpoScreen> {
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
             children: [
               Text(tipiMisura[tipo]!.toUpperCase(),
-                  style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700)),
+                  style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
               const SizedBox(height: 14),
               if (lista.length >= 2) _grafico(lista),
               const SizedBox(height: 10),
@@ -511,7 +510,7 @@ class _Confronto extends StatelessWidget {
     Widget lato(Uint8List d, String etichetta, DateTime data) => Expanded(
           child: Column(
             children: [
-              Text(etichetta, style: GoogleFonts.oswald(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(etichetta, style: fontTitolo(fontSize: 18, fontWeight: FontWeight.w700)),
               Text(_data(data), style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
               const SizedBox(height: 8),
               Expanded(

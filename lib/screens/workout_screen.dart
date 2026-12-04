@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../data/cardio.dart';
 import '../data/muscoli.dart';
 import '../data/piano_carichi.dart';
@@ -407,7 +406,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(nome.toUpperCase(), style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700)),
+                Text(nome.toUpperCase(), style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(
                   '${formattaDurata(secondi)} · circa ${kcalCardio(nome, secondi, peso)} kcal',
@@ -948,7 +947,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                     child: Text(
                       testo,
                       key: ValueKey<String>(testo),
-                      style: GoogleFonts.oswald(fontSize: orologio ? 54 : 60, fontWeight: FontWeight.w700),
+                      style: fontTitolo(fontSize: orologio ? 54 : 60, fontWeight: FontWeight.w700),
                     ),
                   ),
                   Text(etichetta, style: TextStyle(color: Colors.grey.shade600)),
@@ -1340,7 +1339,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
     return Expanded(
       child: Column(
         children: [
-          Text(valore, style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700)),
+          Text(valore, style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(etichetta, style: TextStyle(color: Colors.grey.shade500, fontSize: 11, fontWeight: FontWeight.w600)),
         ],
@@ -1422,7 +1421,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                     ),
                     Text(
                       r.nomeScheda,
-                      style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700),
+                      style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -1611,7 +1610,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
           const SizedBox(height: 6),
           Text(
             nome,
-            style: GoogleFonts.oswald(
+            style: fontTitolo(
               color: Colors.black,
               fontSize: 30,
               fontWeight: FontWeight.w700,
@@ -1701,7 +1700,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
                   aTempo
                       ? (questa.carico > 0 ? testoCardio(questa.rep, questa.carico) : formattaDurata(questa.rep))
                       : '${_numeroBreve(questa.carico)} kg × ${questa.rep}',
-                  style: GoogleFonts.oswald(fontSize: 28, fontWeight: FontWeight.w700),
+                  style: fontTitolo(fontSize: 28, fontWeight: FontWeight.w700),
                 ),
               ],
             )

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/catalogo_esercizi.dart';
 import '../data/tempo.dart';
@@ -261,7 +260,7 @@ class _CreaSchedaAiScreenState extends State<CreaSchedaAiScreen> {
           const SizedBox(height: 16),
           Text(
             'Serve la chiave Gemini',
-            style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700),
+            style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(

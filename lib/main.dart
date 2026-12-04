@@ -192,6 +192,7 @@ class GymappApp extends StatelessWidget {
         ThemeController.modalita,
         ThemeController.colore,
         ThemeController.personalizzato,
+        ThemeController.stile,
       ]),
       builder: (context, _) {
         final modalita = ThemeController.modalita.value;
@@ -202,16 +203,19 @@ class GymappApp extends StatelessWidget {
           theme: buildLightTheme(),
           darkTheme: buildDarkTheme(),
           themeMode: modalita,
-          builder: (context, child) => SfondoTexturizzato(
-            scuro: modalita == ThemeMode.dark,
-            accento: coloreAppAttuale.scuro,
-            child: _LarghezzaTelefono(child: child ?? const SizedBox.shrink()),
-          ),
+          // Acciaio: sfondo piatto. Classico: righe e aloni colorati.
+          builder: (context, child) => stileAcciaio
+              ? _LarghezzaTelefono(child: child ?? const SizedBox.shrink())
+              : SfondoTexturizzato(
+                  scuro: modalita == ThemeMode.dark,
+                  accento: coloreAppAttuale.scuro,
+                  child: _LarghezzaTelefono(child: child ?? const SizedBox.shrink()),
+                ),
           // Dopo una sincronizzazione arrivata da un altro dispositivo si
           // ricostruisce tutto, così ogni schermata rilegge i dati nuovi.
           home: ValueListenableBuilder<int>(
             valueListenable: SyncServizio.istanza.generazione,
-            builder: (context, generazione, _) => MainScreen(key: ValueKey(generazione)),
+            builder: (context, generazione, _) => MainScreen(key: ValueKey('$generazione-${ThemeController.stile.value}')),
           ),
         );
       },

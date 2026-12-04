@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/progressione.dart';
 import '../theme/app_theme.dart';
@@ -164,7 +163,7 @@ class _CalcolatoreDischiState extends State<_CalcolatoreDischi> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Calcolo dischi', style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700)),
+            Text('Calcolo dischi', style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -176,7 +175,7 @@ class _CalcolatoreDischiState extends State<_CalcolatoreDischi> {
                   child: Text(
                     '${formatKg(_carico)} kg',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.oswald(fontSize: 40, fontWeight: FontWeight.w700),
+                    style: fontTitolo(fontSize: 40, fontWeight: FontWeight.w700),
                   ),
                 ),
                 IconButton.filledTonal(

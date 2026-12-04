@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -236,7 +235,7 @@ class _SchedaDaFotoScreenState extends State<SchedaDaFotoScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
-        Text('LA SCHEDA DEL TUO TRAINER', style: GoogleFonts.oswald(fontSize: 26, fontWeight: FontWeight.w700)),
+        Text('LA SCHEDA DEL TUO TRAINER', style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
           'Fotografa il foglio, anche scritto a mano: Gymapp lo legge e crea le schede. '
@@ -335,7 +334,7 @@ class _SchedaDaFotoScreenState extends State<SchedaDaFotoScreen> {
           const SizedBox(height: 18),
           TextField(
             controller: s.nome,
-            style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700),
+            style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700),
             decoration: const InputDecoration(labelText: 'Nome della scheda', isDense: true),
           ),
           const SizedBox(height: 8),
@@ -403,7 +402,7 @@ class _SchedaDaFotoScreenState extends State<SchedaDaFotoScreen> {
             children: [
               Icon(Icons.key, size: 48, color: AppColors.accento),
               const SizedBox(height: 14),
-              Text('Serve la chiave Gemini', style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700)),
+              Text('Serve la chiave Gemini', style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Text('La stessa dell\'Assistente AI: inseriscila lì una volta sola e torna qui.',
                   textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade500)),

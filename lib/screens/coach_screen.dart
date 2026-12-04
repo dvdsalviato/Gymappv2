@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/coach.dart';
 import '../services/coach_servizio.dart';
@@ -159,7 +158,7 @@ class _CoachScreenState extends State<CoachScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Come ragiona il coach', style: GoogleFonts.oswald(fontSize: 18, fontWeight: FontWeight.w600)),
+                        Text('Come ragiona il coach', style: fontTitolo(fontSize: 18, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 6),
                         Text(
                           '• Stallo: massimale stimato fermo da circa 3 settimane.\n'

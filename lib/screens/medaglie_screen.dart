@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../data/medaglie.dart';
 import '../data/statistiche.dart';
 import '../theme/app_theme.dart';
@@ -60,7 +59,7 @@ class _MedaglieScreenState extends State<MedaglieScreen> {
           Text(
             m.titolo,
             textAlign: TextAlign.center,
-            style: GoogleFonts.oswald(fontSize: 17, fontWeight: FontWeight.w600),
+            style: fontTitolo(fontSize: 17, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           Text(
@@ -121,7 +120,7 @@ class _MedaglieScreenState extends State<MedaglieScreen> {
                               s.settimane == 0
                                   ? 'Inizia la tua serie'
                                   : '${s.settimane} ${s.settimane == 1 ? 'settimana' : 'settimane'} di fila',
-                              style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700),
+                              style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700),
                             ),
                             Text(
                               'Obiettivo: ${s.obiettivo} allenamenti a settimana',
@@ -200,7 +199,7 @@ class _MedaglieScreenState extends State<MedaglieScreen> {
         decoration: pannello(context),
         child: Column(
           children: [
-            Text(valore, style: GoogleFonts.oswald(fontSize: 26, fontWeight: FontWeight.w700)),
+            Text(valore, style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700)),
             Text(etichetta, style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
           ],
         ),

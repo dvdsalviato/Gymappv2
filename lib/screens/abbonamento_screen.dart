@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/abbonamento.dart';
 import '../db/database_helper.dart';
@@ -147,7 +146,7 @@ class _AbbonamentoScreenState extends State<AbbonamentoScreen> {
                     style: TextStyle(
                         color: Colors.grey.shade500, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
                 const SizedBox(height: 2),
-                Text(valore, style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700)),
+                Text(valore, style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
@@ -173,7 +172,7 @@ class _AbbonamentoScreenState extends State<AbbonamentoScreen> {
             ),
           ),
         Text(a.aIngressi ? 'ABBONAMENTO A INGRESSI' : 'ABBONAMENTO A SCADENZA',
-            style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700)),
+            style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
         Text(
           a.scadenza == null ? 'Dal ${_data(a.inizio)}' : 'Dal ${_data(a.inizio)} al ${_data(a.scadenza!)}',
           style: TextStyle(color: Colors.grey.shade500),

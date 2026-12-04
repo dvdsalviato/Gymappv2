@@ -141,6 +141,15 @@ jobs:
           flutter build web --release --base-href "/" \
             --dart-define=BUILD_NUMBER=${{ github.run_number }}
 
+      - name: Salva la webapp di prova
+        # Sulle build di prova (altri rami) la webapp si scarica per controllarla.
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: webapp
+          path: build/web
+          retention-days: 3
+
       - name: Pubblica su Firebase Hosting (gymapp27.web.app)
         # Le build di prova lanciate a mano su un altro ramo non si pubblicano.
         if: env.HA_FIREBASE == 'true' && github.ref == 'refs/heads/main'

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/theme_controller.dart';
@@ -57,7 +56,7 @@ class _FoglioRuotaState extends State<_FoglioRuota> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Il tuo colore', style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700)),
+            Text('Il tuo colore', style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text(
               'Gira per la tinta, verso il centro per un colore più tenue.',

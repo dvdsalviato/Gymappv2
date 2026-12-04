@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../widgets/dialogo_azioni.dart';
 import 'archivio_screen.dart';
 import 'crea_scheda_ai_screen.dart';
@@ -441,7 +440,7 @@ class _SchedeScreenState extends State<SchedeScreen> {
             children: [
               Icon(Icons.fitness_center, color: AppColors.accento, size: 36),
               const SizedBox(height: 12),
-              Text('Da dove cominciare?', style: GoogleFonts.oswald(fontSize: 26, fontWeight: FontWeight.w700)),
+              Text('Da dove cominciare?', style: fontTitolo(fontSize: 26, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Text(
                 'Scegli un programma pronto adatto a te (da 2 a 5 giorni a settimana, in palestra o a casa): '
@@ -473,7 +472,7 @@ class _SchedeScreenState extends State<SchedeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('SCHEDE', style: GoogleFonts.oswald(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                Text('SCHEDE', style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: 1)),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -662,7 +661,7 @@ class _CardScheda extends StatelessWidget {
                       nome,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700, height: 1.15),
+                      style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700, height: 1.15),
                     ),
                     Text(
                       '${numeroEsercizi == 1 ? '1 esercizio' : '$numeroEsercizi esercizi'} · ${_quandoTesto(ultimo)}',

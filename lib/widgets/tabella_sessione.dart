@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/cardio.dart';
 import '../data/progressione.dart';
@@ -178,11 +177,11 @@ class _TabellaSessioneState extends State<_TabellaSessione> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Serie della sessione', style: GoogleFonts.oswald(fontSize: 24, fontWeight: FontWeight.w700)),
+                  child: Text('Serie della sessione', style: fontTitolo(fontSize: 24, fontWeight: FontWeight.w700)),
                 ),
                 Text(
                   '$fatte / $previste',
-                  style: GoogleFonts.oswald(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.accento),
+                  style: fontTitolo(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.accento),
                 ),
               ],
             ),

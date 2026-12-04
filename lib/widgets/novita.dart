@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme/app_theme.dart';
 
 /// Versione di cui si mostrano le novità. A ogni aggiornamento si cambiano
 /// versione ed elenco: si vedono SOLO le novità di questa versione.
-const String versioneNovita = '4.2';
+const String versioneNovita = '4.3';
 const String _chiave = 'novita_viste';
 
 class _Novita {
@@ -17,21 +16,12 @@ class _Novita {
 }
 
 const List<_Novita> _elenco = [
-  _Novita(Icons.document_scanner_outlined, 'Scheda dalla foto',
-      'In Schede → "Fotografa la scheda del trainer": scatta il foglio, anche scritto a mano, e Gymapp crea le schede '
-          '(una per ogni giorno).'),
-  _Novita(Icons.directions_run, 'Cardio con distanza e calorie',
-      'Tapis roulant, cyclette, ellittica e corsa: a fine tempo inserisci i km e vedi velocità media e calorie stimate.'),
-  _Novita(Icons.videocam_outlined, 'Video della tecnica',
-      'Durante l\'allenamento tocca la videocamera in alto: rivedi la serie al rallentatore nello storico dell\'esercizio.'),
-  _Novita(Icons.self_improvement, 'Stretching guidato',
-      'A fine allenamento 5 minuti di allungamenti scelti per i muscoli che hai lavorato, con timer e cambio lato.'),
-  _Novita(Icons.card_membership_outlined, 'Abbonamento palestra',
-      'In Profilo: scadenza o ingressi, avviso prima che scada e quanto ti costa davvero ogni allenamento.'),
-  _Novita(Icons.picture_as_pdf_outlined, 'Scheda in PDF',
-      'Dal dettaglio di una scheda: PDF da stampare o mandare al trainer, con i carichi consigliati e le colonne per 4 settimane.'),
-  _Novita(Icons.directions_walk, 'Passi e medaglie',
-      'Nuova schermata Passi (da Home o Progressi) con 7 e 30 giorni, 12 settimane e statistiche, più 6 medaglie dedicate.'),
+  _Novita(Icons.auto_awesome_outlined, 'Nuova grafica: Acciaio',
+      'Più pulita e sobria: grafite, numeri grandi e leggeri, un solo colore che dice cosa conta. '
+          'Tutte le funzioni sono al loro posto.'),
+  _Novita(Icons.palette_outlined, 'Scegli il tuo colore',
+      'In Profilo trovi i colori nuovi (arancio segnale, cobalto, rosso, viola) oltre al cerchio dei colori. '
+          'Se preferisci la grafica di prima, lì puoi tornare a "Classica".'),
 ];
 
 /// Mostra le novità una sola volta per versione. [primoAvvio] true: chi
@@ -67,7 +57,7 @@ Future<void> mostraNovitaSeServe(BuildContext context, {required bool primoAvvio
             'GYMAPP $versioneNovita',
             style: TextStyle(color: AppColors.accento, fontWeight: FontWeight.w800, letterSpacing: 1.6),
           ),
-          Text('Le novità', style: GoogleFonts.oswald(fontSize: 34, fontWeight: FontWeight.w700)),
+          Text('Le novità', style: fontTitolo(fontSize: 34, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
           for (final n in _elenco)
             Padding(

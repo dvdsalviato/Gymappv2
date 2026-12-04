@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../data/statistiche_passi.dart';
 import '../salute/salute_servizio.dart';
@@ -124,7 +123,7 @@ class _PassiScreenState extends State<PassiScreen> {
             Icon(Icons.directions_walk, size: 56, color: AppColors.accento),
             const SizedBox(height: 14),
             Text('PASSI DI TELEFONO E OROLOGIO',
-                textAlign: TextAlign.center, style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700)),
+                textAlign: TextAlign.center, style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(
               _s.supportato
@@ -171,7 +170,7 @@ class _PassiScreenState extends State<PassiScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(formatPassi(oggi),
-                        style: GoogleFonts.oswald(fontSize: 28, fontWeight: FontWeight.w700, height: 1)),
+                        style: fontTitolo(fontSize: 28, fontWeight: FontWeight.w700, height: 1)),
                     Text('di ${formatPassi(_obiettivo)}', style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
                   ],
                 ),
@@ -341,7 +340,7 @@ class _PassiScreenState extends State<PassiScreen> {
                 Text(valore,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.oswald(fontSize: 22, fontWeight: FontWeight.w700)),
+                    style: fontTitolo(fontSize: 22, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
