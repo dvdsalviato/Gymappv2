@@ -7,6 +7,7 @@ import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
 import '../widgets/campo_numero.dart';
 import '../widgets/sezione_dati_backup.dart';
+import '../widgets/banner_app_android.dart';
 import 'peso_screen.dart';
 import '../widgets/card_promemoria.dart';
 import '../widgets/scelta_colore.dart';
@@ -256,6 +257,14 @@ class _ProfiloScreenState extends State<ProfiloScreen> {
           ),
         ),
       ),
+      // Solo nella webapp aperta da Android: l'APK su iPhone e computer non serve.
+      if (webappSuAndroid)
+        _riga(
+          Icons.android,
+          "Scarica l'app per Android",
+          'Passi, notifiche e aggiornamenti dal telefono',
+          () => mostraScaricaAppAndroid(context),
+        ),
       // Nel browser la webapp si aggiorna da sola.
       if (!kIsWeb)
         _riga(

@@ -19,6 +19,7 @@ import 'mappa_muscolare_screen.dart';
 import 'medaglie_screen.dart';
 import 'workout_screen.dart';
 import '../widgets/card_passi.dart';
+import '../widgets/banner_app_android.dart';
 import '../widgets/scelta_modalita.dart';
 import 'report_mese_screen.dart';
 import 'abbonamento_screen.dart';
@@ -688,6 +689,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 10),
           _scorciatoie(),
           const SizedBox(height: 18),
+          const BannerAppAndroid(),
           const _BannerAbbonamento(),
           const CardPassi(),
           const _BannerReport(),
