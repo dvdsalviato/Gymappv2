@@ -185,6 +185,9 @@ jobs:
           # Copia con nome fisso: link sempre valido all'ultima versione
           # .../releases/latest/download/gymapp.apk
           cp "apk/gymapp-${{ github.run_number }}.apk" apk/gymapp.apk
+          if [ -f "apk/gymapp-orologio-${{ github.run_number }}.apk" ]; then
+            cp "apk/gymapp-orologio-${{ github.run_number }}.apk" apk/gymapp-orologio.apk
+          fi
 
       - uses: softprops/action-gh-release@v2
         with:
