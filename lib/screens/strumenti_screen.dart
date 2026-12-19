@@ -297,7 +297,7 @@ class _MassimaleState extends State<_Massimale> {
                     ),
                   ),
                 ),
-                SizedBox(width: 90, child: Text('${_kg((max * perc / 100 / 2.5).round() * 2.5)} kg', textAlign: TextAlign.right)),
+                SizedBox(width: 90, child: Text('${_kg(perc == 100 ? (max * 2).round() / 2 : (max * perc / 100 / 2.5).round() * 2.5)} kg', textAlign: TextAlign.right)),
                 SizedBox(width: 60, child: Text('~$rep rep', textAlign: TextAlign.right, style: TextStyle(color: Colors.grey.shade500, fontSize: 12))),
               ],
             ),
