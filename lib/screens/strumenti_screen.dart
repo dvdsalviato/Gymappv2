@@ -126,7 +126,7 @@ class _DischiState extends State<_Dischi> {
   double _totale = 60;
   double _bilanciere = 20;
 
-  static const _colori = {
+  static final _colori = <double, Color>{
     25.0: Color(0xFFE5484D),
     20.0: Color(0xFF3E7BFA),
     15.0: Color(0xFFF5C451),
