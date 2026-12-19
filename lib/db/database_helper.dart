@@ -503,6 +503,41 @@ class DatabaseHelper {
     });
   }
 
+  /// Esercizio da fare al posto di [originale] solo in questo allenamento:
+  /// resta nascosto nella stessa scheda (non la modifica) ma ha uno storico
+  /// suo, che si ritrova la prossima volta che lo sostituisci di nuovo.
+  Future<Esercizio> esercizioSostitutivo(Esercizio originale, String nome, String categoria, int durataSecondi) async {
+    final db = await database;
+    final aTempo = durataSecondi > 0;
+    return await db.transaction((txn) async {
+      final voce = await _voceCatalogo(txn, nome, categoria, aTempo);
+      final trovati = await txn.query(
+        'esercizi',
+        where: 'scheda_id = ? AND catalogo_id = ?',
+        whereArgs: [originale.schedaId, voce.id],
+        orderBy: 'rimosso ASC, id DESC',
+        limit: 1,
+      );
+      if (trovati.isNotEmpty) return Esercizio.fromMap(trovati.first);
+      final nuovo = Esercizio(
+        schedaId: originale.schedaId,
+        nome: voce.nome,
+        ordine: originale.ordine,
+        serieTotali: originale.serieTotali,
+        repTarget: aTempo ? durataSecondi : (originale.aTempo ? 10 : originale.repTarget),
+        riposoSecondi: originale.riposoSecondi,
+        categoria: categoria,
+        aTempo: aTempo,
+      );
+      final map = nuovo.toMap()
+        ..remove('id')
+        ..['catalogo_id'] = voce.id
+        ..['rimosso'] = 1;
+      final id = await txn.insert('esercizi', map);
+      return Esercizio.fromMap({...nuovo.toMap(), 'id': id});
+    });
+  }
+
   /// Voce del catalogo per [nome] (creata se manca).
   Future<({int id, String nome})> _voceCatalogo(
     DatabaseExecutor db,
@@ -1410,6 +1445,44 @@ class DatabaseHelper {
   }
 
   // ---- SESSIONI (per il calendario presenze) ----
+
+  /// Serie registrate da [inizio] in poi (per capire se un allenamento
+  /// interrotto ha prodotto qualcosa da tenere).
+  Future<int> contaSerieDa(DateTime inizio) async {
+    final db = await database;
+    final r = await db.rawQuery('SELECT COUNT(*) AS c FROM storico WHERE data >= ?', [inizio.toIso8601String()]);
+    return Sqflite.firstIntValue(r) ?? 0;
+  }
+
+  /// Ricrea le sessioni mancanti: fino alla 4.3 interrompere un allenamento
+  /// tenendo le serie non segnava la scheda come fatta. Per ogni giorno e
+  /// scheda con serie ma senza sessione ne aggiunge una (all'ora dell'ultima
+  /// serie). Restituisce quante ne ha aggiunte.
+  Future<int> ricostruisciSessioniMancanti() async {
+    final db = await database;
+    final righe = await db.rawQuery('''
+      SELECT e.scheda_id AS scheda, substr(s.data, 1, 10) AS giorno, MAX(s.data) AS ultima
+      FROM storico s JOIN esercizi e ON e.id = s.esercizio_id
+      GROUP BY e.scheda_id, substr(s.data, 1, 10)
+    ''');
+    var aggiunte = 0;
+    await db.transaction((txn) async {
+      for (final r in righe) {
+        final scheda = r['scheda'] as int?;
+        final giorno = r['giorno'] as String?;
+        if (scheda == null || giorno == null) continue;
+        final c = await txn.rawQuery(
+          'SELECT COUNT(*) AS c FROM sessioni WHERE scheda_id = ? AND substr(data, 1, 10) = ?',
+          [scheda, giorno],
+        );
+        if (((c.first['c'] as num?) ?? 0) == 0) {
+          await txn.insert('sessioni', {'scheda_id': scheda, 'data': '${r['ultima']}'});
+          aggiunte++;
+        }
+      }
+    });
+    return aggiunte;
+  }
 
   Future<int> insertSessione(int schedaId) async {
     final db = await database;

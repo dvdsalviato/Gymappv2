@@ -79,6 +79,27 @@ const List<Medaglia> medaglie = [
   Medaglia('passiFila30', 'Abitudine d\'acciaio', '30 giorni di fila con l\'obiettivo passi', Icons.event_available, 30, 'passi_fila', 'platino'),
   Medaglia('passiKm50', 'Cinquanta chilometri', '50 km a piedi in un mese', Icons.route, 50, 'passi_km_mese', 'argento'),
   Medaglia('passiKm100', 'Cento chilometri', '100 km a piedi in un mese', Icons.route, 100, 'passi_km_mese', 'oro'),
+  // Nuove (4.4)
+  Medaglia('cinque', 'Ci prendo gusto', '5 allenamenti', Icons.thumb_up_alt, 5, 'allenamenti', 'bronzo'),
+  Medaglia('duecento', 'Una vita in palestra', '200 allenamenti', Icons.workspace_premium, 200, 'allenamenti', 'platino'),
+  Medaglia('serie5000', 'Cinquemila serie', '5000 serie fatte', Icons.fitness_center, 5000, 'serie', 'platino'),
+  Medaglia('vol1000', 'Mille tonnellate', '1000 tonnellate sollevate in totale', Icons.landscape, 1000000, 'volume', 'platino'),
+  Medaglia('rec100', 'Re dei record', '100 record di carico battuti', Icons.auto_graph, 100, 'record', 'platino'),
+  Medaglia('mese16', 'Mese da atleta', '16 allenamenti in un solo mese', Icons.date_range, 16, 'mese', 'oro'),
+  Medaglia('sett26', 'Mezzo anno', '26 settimane di fila con obiettivo raggiunto', Icons.calendar_month, 26, 'settimane', 'platino'),
+  Medaglia('tempo100', 'Cuore di ferro', '100 serie a tempo', Icons.timer, 100, 'tempo', 'oro'),
+  Medaglia('var50', 'Enciclopedia', '50 esercizi diversi provati', Icons.menu_book, 50, 'varieta', 'oro'),
+  Medaglia('petto20', 'Giorno petto', '20 allenamenti con il petto', Icons.shield, 20, 'gruppo:petto', 'bronzo'),
+  Medaglia('schiena20', 'Schiena larga', '20 allenamenti con la schiena', Icons.open_with, 20, 'gruppo:schiena', 'bronzo'),
+  Medaglia('spalle20', 'Spalle tonde', '20 allenamenti con le spalle', Icons.circle_outlined, 20, 'gruppo:spalle', 'bronzo'),
+  Medaglia('braccia20', 'Braccia d\'acciaio', '20 allenamenti con le braccia', Icons.sports_mma, 20, 'gruppo:braccia', 'bronzo'),
+  Medaglia('core20', 'Addome scolpito', '20 allenamenti con gli addominali', Icons.grid_view, 20, 'gruppo:core', 'bronzo'),
+  Medaglia('gambe60', 'Gambe di marmo', '60 allenamenti con le gambe', Icons.directions_run, 60, 'gruppo:gambe', 'oro'),
+  Medaglia('peso100', 'Diario del peso', '100 pesi registrati', Icons.monitor_weight, 100, 'pesi', 'platino'),
+  Medaglia('passi15k', 'Quindicimila', '15.000 passi in un giorno', Icons.directions_walk, 15000, 'passi_giorno', 'argento'),
+  Medaglia('passi30k', 'Ultramaratoneta', '30.000 passi in un giorno', Icons.hiking, 30000, 'passi_giorno', 'platino'),
+  Medaglia('passiFila14', 'Due settimane in movimento', '14 giorni di fila con l\'obiettivo passi', Icons.event_available, 14, 'passi_fila', 'oro'),
+  Medaglia('passiKm150', 'Centocinquanta chilometri', '150 km a piedi in un mese', Icons.route, 150, 'passi_km_mese', 'platino'),
 ];
 
 /// Migliori risultati sui passi, salvati da Health Connect (vedi [registraRecordPassi]).

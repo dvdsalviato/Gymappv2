@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../amici/sync_servizio.dart';
 import '../db/database_helper.dart';
 import '../services/aggiornamenti.dart';
@@ -45,6 +46,15 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _riclassificaEsercizi() async {
     try {
       await DatabaseHelper.instance.riclassificaAltro();
+    } catch (_) {}
+    // Una volta sola: gli allenamenti interrotti tenendo le serie (prima della
+    // 4.4) non segnavano la scheda come fatta.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!(prefs.getBool('sessioni_ricostruite_v1') ?? false)) {
+        await DatabaseHelper.instance.ricostruisciSessioniMancanti();
+        await prefs.setBool('sessioni_ricostruite_v1', true);
+      }
     } catch (_) {}
   }
 

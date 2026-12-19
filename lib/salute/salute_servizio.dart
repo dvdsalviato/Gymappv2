@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/medaglie.dart' show registraRecordPassi;
 import '../data/statistiche_passi.dart';
 import '../db/database_helper.dart';
+import '../services/widget_passi.dart';
 import 'salute_stub.dart' if (dart.library.io) 'salute_android.dart';
 
 /// Collegamento con Health Connect: passi (telefono + orologio), peso dalla
@@ -80,10 +81,15 @@ class SaluteServizio {
 
   /// Passi di oggi (null se non collegato o non leggibili).
   Future<int?> passiOggi() async {
-    if (!await collegato()) return null;
+    if (!await collegato()) {
+      if (supportato) WidgetPassi.aggiorna(passi: null, obiettivo: await obiettivoPassi());
+      return null;
+    }
     final ora = DateTime.now();
     try {
-      return await _p.passi(DateTime(ora.year, ora.month, ora.day), ora);
+      final p = await _p.passi(DateTime(ora.year, ora.month, ora.day), ora);
+      WidgetPassi.aggiorna(passi: p, obiettivo: await obiettivoPassi());
+      return p;
     } catch (_) {
       return null;
     }

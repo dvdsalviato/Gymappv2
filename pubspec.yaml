@@ -1,7 +1,7 @@
 name: gymapp_v2
 description: App per automatizzare la scheda palestra
 publish_to: 'none'
-version: 4.3.0+1
+version: 4.4.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -38,6 +38,8 @@ dependencies:
   pdf: ^3.11.1
   # Fusi orari per i promemoria (stessa versione usata dalle notifiche).
   timezone: any
+  # Widget dei passi nella schermata Home di Android.
+  home_widget: ^0.7.0
 
 # La versione 2.5.0 di shared_preferences_android usa JNI e va in errore all'avvio nelle build
 # "release" (flutter/flutter#194649). Si resta sull'ultima versione precedente, che usa gli

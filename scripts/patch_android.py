@@ -329,4 +329,167 @@ if VARIANTE == "telefono":
             scrivi(att, t2)
             print(f"OK {att.name} -> FlutterFragmentActivity")
 
+# ---------------------------------------------------------------------------
+# 6) Widget "Passi" per la schermata Home (solo telefono, plugin home_widget)
+# ---------------------------------------------------------------------------
+if VARIANTE == "telefono":
+    attivita = next((a for a in (ANDROID / "app/src/main").rglob("MainActivity.kt")), None)
+    if attivita is None:
+        sys.exit("MainActivity.kt non trovata: serve per il widget dei passi")
+    pacchetto = re.search(r"^package\s+([\w.]+)", leggi(attivita), re.M).group(1)
+    scrivi(
+        attivita.parent / "PassiWidget.kt",
+        f"""package {pacchetto}
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.SharedPreferences
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.os.Build
+import android.widget.RemoteViews
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
+import es.antonborri.home_widget.HomeWidgetProvider
+
+/** Passi di oggi: i dati li scrive l'app ogni volta che legge Health Connect. */
+class PassiWidget : HomeWidgetProvider() {{
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray,
+        widgetData: SharedPreferences
+    ) {{
+        val accento = try {{
+            Color.parseColor(widgetData.getString("accento", "#A6E83A"))
+        }} catch (e: Exception) {{
+            Color.parseColor("#A6E83A")
+        }}
+        val perc = widgetData.getString("passi_perc", "0")?.toIntOrNull() ?: 0
+        for (id in appWidgetIds) {{
+            val v = RemoteViews(context.packageName, R.layout.passi_widget)
+            v.setTextViewText(R.id.passi_numero, widgetData.getString("passi_testo", "—"))
+            v.setTextViewText(R.id.passi_sotto, widgetData.getString("passi_sotto", "Apri GymApp per aggiornare"))
+            v.setTextViewText(R.id.passi_ora, widgetData.getString("passi_ora", ""))
+            v.setTextColor(R.id.passi_titolo, accento)
+            v.setProgressBar(R.id.passi_barra, 100, perc, false)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {{
+                v.setColorStateList(R.id.passi_barra, "setProgressTintList", ColorStateList.valueOf(accento))
+            }}
+            v.setOnClickPendingIntent(R.id.passi_radice, HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
+            appWidgetManager.updateAppWidget(id, v)
+        }}
+    }}
+}}
+""",
+    )
+    for cartella in ("layout", "xml", "drawable"):
+        (RES / cartella).mkdir(parents=True, exist_ok=True)
+    scrivi(
+        RES / "drawable/passi_widget_sfondo.xml",
+        """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#F2141719"/>
+    <corners android:radius="22dp"/>
+    <stroke android:width="1dp" android:color="#2A2F33"/>
+</shape>
+""",
+    )
+    scrivi(
+        RES / "layout/passi_widget.xml",
+        """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/passi_radice"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="14dp"
+    android:background="@drawable/passi_widget_sfondo">
+    <TextView
+        android:id="@+id/passi_titolo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="PASSI OGGI"
+        android:textColor="#A6E83A"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.12"/>
+    <TextView
+        android:id="@+id/passi_numero"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="—"
+        android:textColor="#F4F5F6"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:maxLines="1"/>
+    <ProgressBar
+        android:id="@+id/passi_barra"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="6dp"
+        android:max="100"
+        android:progress="0"
+        android:progressTint="#A6E83A"
+        android:progressBackgroundTint="#33FFFFFF"/>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/passi_sotto"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Apri GymApp per aggiornare"
+            android:textColor="#9AA0A6"
+            android:textSize="11sp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
+        <TextView
+            android:id="@+id/passi_ora"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#6B7177"
+            android:textSize="10sp"/>
+    </LinearLayout>
+</LinearLayout>
+""",
+    )
+    scrivi(
+        RES / "xml/passi_widget_info.xml",
+        """<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="160dp"
+    android:minHeight="90dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="70dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/passi_widget"
+    android:previewLayout="@layout/passi_widget"
+    android:widgetCategory="home_screen"/>
+""",
+    )
+    m = leggi(MANIFEST)
+    if ".PassiWidget" not in m:
+        m = m.replace(
+            "</application>",
+            """    <receiver android:name=".PassiWidget" android:exported="true" android:label="Passi GymApp">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/passi_widget_info"/>
+        </receiver>
+    </application>""",
+            1,
+        )
+        scrivi(MANIFEST, m)
+    print(f"OK widget passi ({pacchetto})")
+
 print("=== Patch Android completate ===")

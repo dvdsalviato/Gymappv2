@@ -1,3 +1,4 @@
+import 'strumenti_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../data/muscoli.dart';
@@ -636,10 +637,16 @@ class _ProgressiScreenState extends State<ProgressiScreen> {
               Expanded(child: _scorciatoia(Icons.straighten, 'Misure e foto', () => const CorpoScreen())),
             ],
           ),
-          if (SaluteServizio.istanza.supportato) ...[
-            const SizedBox(height: 10),
-            _scorciatoia(Icons.directions_walk, 'Passi', () => const PassiScreen()),
-          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              if (SaluteServizio.istanza.supportato) ...[
+                Expanded(child: _scorciatoia(Icons.directions_walk, 'Passi', () => const PassiScreen())),
+                const SizedBox(width: 10),
+              ],
+              Expanded(child: _scorciatoia(Icons.handyman_outlined, 'Strumenti', () => const StrumentiScreen())),
+            ],
+          ),
           const SizedBox(height: 14),
           _muscoli(),
           _costanza(),

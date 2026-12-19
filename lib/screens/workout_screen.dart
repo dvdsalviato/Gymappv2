@@ -31,6 +31,8 @@ import '../widgets/riscaldamento.dart';
 import '../widgets/tabella_sessione.dart';
 import '../widgets/campo_numero.dart';
 import '../widgets/dialogo_azioni.dart';
+import '../widgets/selettore_catalogo.dart';
+import '../data/classificatore.dart' show normalizzaNome;
 import '../data/statistiche.dart';
 
 class WorkoutScreen extends StatefulWidget {
@@ -58,6 +60,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
   // in coda con le frecce avanti/indietro, senza cambiare quale sia
   // davvero l'esercizio attivo finché non si preme "Vai".
   int _cursore = 0;
+
+  /// Vero quando l'allenamento finisce davvero (completato o interrotto da
+  /// te): solo allora si cancella lo stato salvato per riprenderlo.
+  bool _fineVoluta = false;
   // Durante il riposo: quale degli esercizi rimasti è stato scelto come prossimo (1 = il successivo in scheda).
   int _sceltaRiposo = 1;
 
@@ -143,6 +149,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
   void didChangeAppLifecycleState(AppLifecycleState stato) {
     // Tornando nell'app dopo un po' il recupero può essere già finito: si va avanti subito.
     if (stato == AppLifecycleState.resumed) _controllaFineRiposo();
+    // L'app va in secondo piano o sta per essere chiusa: salva subito, così
+    // anche se il sistema la termina l'allenamento si riprende al prossimo avvio.
+    if (stato == AppLifecycleState.paused || stato == AppLifecycleState.hidden || stato == AppLifecycleState.detached) {
+      _salvaSuDisco();
+    }
   }
 
   @override
@@ -155,10 +166,21 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
     _fermaTimerRiposo(sincronizza: false);
     _riposoCtrl.dispose();
     NotificaAllenamento.chiudi();
-    // Se non è stato messo in pausa, l'allenamento è finito (o abbandonato).
-    if (GestoreSessione.inPausa == null) {
+    if (_fineVoluta || _fase == FaseAllenamento.completato || _coda.isEmpty) {
       GestoreSessione.inizioAllenamento = null;
       GestoreSessione.cancellaSalvata();
+    } else if (GestoreSessione.inPausa == null) {
+      // Chiusa senza passare da "Pausa" o "Interrompi" (per sbaglio): non si
+      // butta via niente, la Home propone di riprenderlo.
+      final inRiposo = _fase == FaseAllenamento.riposo;
+      GestoreSessione.inPausa = SessioneAllenamentoInPausa(
+        coda: _coda,
+        nomeScheda: widget.nomeScheda,
+        fase: inRiposo ? FaseAllenamento.riposo : FaseAllenamento.pronto,
+        secondiRimanenti: inRiposo ? _secondiRimanenti : 0,
+        secondiTotali: inRiposo ? _secondiTotali : 0,
+      );
+      GestoreSessione.salva(GestoreSessione.inPausa!);
     }
     super.dispose();
   }
@@ -205,6 +227,64 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
     if (nuovo == _cursore) return;
     setState(() => _cursore = nuovo);
     _caricaDatiPer(_coda[_cursore].esercizio);
+  }
+
+  /// Fai un altro esercizio al posto di quello previsto (macchina occupata,
+  /// fastidio, voglia di cambiare). Solo per oggi, oppure anche nella scheda.
+  Future<void> _sostituisci(int indice) async {
+    if (indice < 0 || indice >= _coda.length) return;
+    final voce = _coda[indice];
+    final originale = voce.esercizio;
+    final scelto = await mostraCatalogoEsercizi(context);
+    if (scelto == null || !mounted) return;
+    if (normalizzaNome(scelto.nome) == normalizzaNome(originale.nome)) return;
+    final dove = await mostraDialogoAzioni<String>(
+      context,
+      titolo: 'Al posto di ${originale.nome}',
+      messaggio: 'Farai ${scelto.nome}, con le stesse serie e lo stesso recupero.',
+      chiudibile: true,
+      azioni: const [
+        AzioneDialogo('Solo per oggi', Icons.today, 'oggi', stile: StileAzione.primaria),
+        AzioneDialogo('Anche nella scheda', Icons.edit_note, 'scheda'),
+      ],
+    );
+    if (dove == null || !mounted) return;
+    Esercizio nuovo;
+    if (dove == 'scheda' && originale.id != null) {
+      final durata = scelto.durataSecondi;
+      final aggiornato = Esercizio(
+        id: originale.id,
+        schedaId: originale.schedaId,
+        nome: scelto.nome,
+        ordine: originale.ordine,
+        serieTotali: originale.serieTotali,
+        repTarget: durata > 0 ? durata : (originale.aTempo ? 10 : originale.repTarget),
+        riposoSecondi: originale.riposoSecondi,
+        note: null,
+        categoria: scelto.categoria,
+        aTempo: durata > 0,
+        supersetId: originale.supersetId,
+      );
+      final id = await DatabaseHelper.instance.separaEsercizio(aggiornato);
+      nuovo = Esercizio.fromMap({...aggiornato.toMap(), 'id': id});
+    } else {
+      final s = await DatabaseHelper.instance.esercizioSostitutivo(
+        originale,
+        scelto.nome,
+        scelto.categoria,
+        scelto.durataSecondi,
+      );
+      // In memoria resta nello stesso superset, così l'alternanza non cambia.
+      nuovo = Esercizio.fromMap({...s.toMap(), 'superset': originale.supersetId});
+    }
+    if (!mounted) return;
+    setState(() => _coda[indice] = VoceCoda(nuovo, voce.numeroSerie));
+    await _caricaDatiPer(nuovo);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(dove == 'scheda' ? '${nuovo.nome} ora è nella scheda' : 'Oggi fai ${nuovo.nome}')),
+      );
+    }
   }
 
   void _premiVai() {
@@ -708,6 +788,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
     avanzaCoda(_coda, compagno);
 
     if (_coda.isEmpty) {
+      _fineVoluta = true;
       if (!_sessioneRegistrata) {
         _sessioneRegistrata = true;
         await DatabaseHelper.instance.insertSessione(widget.esercizi.first.schedaId);
@@ -778,9 +859,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
         return;
       }
       _dialogPausa = false;
+      _fineVoluta = true;
+      final inizio = GestoreSessione.inizioAllenamento;
       if (conferma == 'elimina') {
-        final inizio = GestoreSessione.inizioAllenamento;
         if (inizio != null) await DatabaseHelper.instance.eliminaDaData(inizio);
+      } else if (inizio != null && !_sessioneRegistrata && await DatabaseHelper.instance.contaSerieDa(inizio) > 0) {
+        // Tieni le serie = l'allenamento conta: la scheda risulta fatta oggi.
+        _sessioneRegistrata = true;
+        await DatabaseHelper.instance.insertSessione(widget.esercizi.first.schedaId);
+        SaluteServizio.istanza.salvaAllenamento(inizio, DateTime.now(), widget.nomeScheda);
+        BackupServizio.istanza.backupAutomatico();
       }
       GestoreSessione.inPausa = null;
       if (mounted) Navigator.pop(context);
@@ -1010,6 +1098,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> with SingleTickerProvider
             onPressed: _premiVai,
             icon: const Icon(Icons.play_arrow),
             label: const Text('Vai'),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => _sostituisci(_cursore),
+              icon: const Icon(Icons.swap_horiz),
+              label: const Text('Sostituisci esercizio'),
+            ),
           ),
           if (_coda.length > 1) ...[
             const SizedBox(height: 20),

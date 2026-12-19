@@ -5,7 +5,7 @@ import '../theme/app_theme.dart';
 
 /// Versione di cui si mostrano le novità. A ogni aggiornamento si cambiano
 /// versione ed elenco: si vedono SOLO le novità di questa versione.
-const String versioneNovita = '4.3';
+const String versioneNovita = '4.4';
 const String _chiave = 'novita_viste';
 
 class _Novita {
@@ -16,12 +16,18 @@ class _Novita {
 }
 
 const List<_Novita> _elenco = [
-  _Novita(Icons.auto_awesome_outlined, 'Nuova grafica: Acciaio',
-      'Più pulita e sobria: grafite, numeri grandi e leggeri, un solo colore che dice cosa conta. '
-          'Tutte le funzioni sono al loro posto.'),
-  _Novita(Icons.palette_outlined, 'Scegli il tuo colore',
-      'In Profilo trovi i colori nuovi (arancio segnale, cobalto, rosso, viola) oltre al cerchio dei colori. '
-          'Se preferisci la grafica di prima, lì puoi tornare a "Classica".'),
+  _Novita(Icons.swap_horiz, 'Esercizio sostitutivo',
+      'Macchina occupata o non ti va? Prima di partire tocca "Sostituisci esercizio" e scegline un altro: '
+          'solo per oggi o anche nella scheda.'),
+  _Novita(Icons.restore, 'Allenamento al sicuro',
+      'Se l\'app si chiude per sbaglio durante l\'allenamento, alla riapertura riprendi da dove eri. '
+          'E se interrompi tenendo le serie, la scheda risulta fatta.'),
+  _Novita(Icons.widgets_outlined, 'Widget dei passi',
+      'Tieni premuto sulla schermata Home del telefono › Widget › GymApp: i passi di oggi sempre sotto gli occhi.'),
+  _Novita(Icons.handyman_outlined, 'Strumenti',
+      'In Progressi: quali dischi caricare, massimale stimato con le percentuali e un timer libero per il recupero.'),
+  _Novita(Icons.military_tech_outlined, '20 nuove medaglie',
+      'Per petto, schiena, spalle, braccia e addome, più traguardi di passi, serie e tonnellate.'),
 ];
 
 /// Mostra le novità una sola volta per versione. [primoAvvio] true: chi
